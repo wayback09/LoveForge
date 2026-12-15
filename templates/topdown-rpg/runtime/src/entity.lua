@@ -174,6 +174,8 @@ function Entity:applyBehaviors(dt)
       elseif self.x < self.spawnX - dist then st.dir = 1 end
       self.facing = st.dir > 0 and "right" or "left"
       self:moveBy(st.dir * speed * dt, 0)
+      local n = animation.current(self, "walk", self.facing)
+      if n then animation.set(self, n) end
     elseif kind == "bob" then
       local period = b.period or 2
       local amount = b.amount or 6
