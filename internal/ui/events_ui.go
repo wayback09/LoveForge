@@ -17,7 +17,7 @@ func (a *App) eventsWorkspace(c *ui.Context) {
 	if a.sheet == nil && len(a.sheets) > 0 {
 		a.loadSheet(a.sheets[0])
 	}
-	ui.Row(c).Fill().AlignItems(ui.Stretch).Gap(0).Children(func() {
+	ui.Row(c).Grow(1).AlignItems(ui.Stretch).Gap(0).Children(func() {
 		ui.Column(c).Width(210).FillHeight().Padding(8).Gap(6).Background(ui.RGB(24, 27, 41)).BorderWidth(0, 0, 0, 1).BorderColor(t.Border).Children(func() {
 			section(c, "Event sheets")
 			ui.Scroll(c).Grow(1).Children(func() {
@@ -57,8 +57,9 @@ func (a *App) eventsWorkspace(c *ui.Context) {
 				})
 			})
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, "Filter:").FontSize(11).TextColor(t.TextMuted)
 				filter := a.sheetFilter
-				ui.TextInput(c, &filter).Label("Filter blocks").Width(180).OnChange(func() { a.sheetFilter = filter })
+				ui.TextInput(c, &filter).Label("Filter blocks").Width(170).OnChange(func() { a.sheetFilter = filter })
 				if ui.PrimaryButton(c, "+ Block").Clicked() {
 					a.addBlock()
 				}
@@ -155,7 +156,7 @@ func (a *App) blockCard(c *ui.Context, index int, b *project.EventBlock, depth i
 			ui.Row(c).Gap(6).AlignItems(ui.End).Children(func() {
 				ui.Column(c).Grow(1).Children(func() {
 					ui.Text(c, "Trigger").FontSize(11).TextColor(t.TextMuted)
-					ui.Select(c, &b.Trigger.Type, project.TriggerKinds).Label("Trigger").OnChange(func() { a.sheetDirty = true })
+					ui.Select(c, &b.Trigger.Type, project.TriggerKinds).Label("Trigger").Width(320).OnChange(func() { a.sheetDirty = true })
 				})
 				ui.Column(c).Width(92).Children(func() {
 					ui.Text(c, "Logic").FontSize(11).TextColor(t.TextMuted)

@@ -52,13 +52,13 @@ func (a *App) layerControls(c *ui.Context, i int) {
 	})
 	ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
 		name := l.Name
-		ui.TextInput(c, &name).Label("Layer name").Grow(1).OnChange(func() {
+		ui.TextInput(c, &name).Label("Layer name").Width(128).OnChange(func() {
 			l.Name = name
 			a.dirty = true
 			a.canvasDirty = true
 		})
 		op := l.Opacity
-		if ui.NumberInput(c, &op, 0, 1, 0.1).Label("Opacity").Width(64).Changed() {
+		if ui.NumberInput(c, &op, 0, 1, 0.1).Label("Opacity").Width(100).Changed() {
 			l.Opacity = op
 			a.dirty = true
 			a.canvasDirty = true
