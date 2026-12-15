@@ -109,16 +109,13 @@ func clipFrameAt(clip *project.Animation, elapsed time.Duration) int {
 	return idx + 1
 }
 
-func (a *App) startPreview() {
-	if a.previewPlaying {
-		return
-	}
-	a.previewPlaying = true
-	a.previewStart = time.Now()
+func (a *App) launchPreviewTicker() {
 	go func() {
 		for a.previewPlaying {
 			if a.leftTab != 3 {
 				a.previewPlaying = false
+				a.previewPaused = false
+				a.previewElapsed = 0
 				break
 			}
 			time.Sleep(33 * time.Millisecond)
@@ -127,6 +124,31 @@ func (a *App) startPreview() {
 			}
 		}
 	}()
+}
+
+func (a *App) startPreview() {
+	if a.previewPaused {
+		a.previewStart = time.Now().Add(-a.previewElapsed)
+		a.previewPaused = false
+		a.previewPlaying = true
+		a.launchPreviewTicker()
+		return
+	}
+	if a.previewPlaying {
+		return
+	}
+	a.previewPlaying = true
+	a.previewPaused = false
+	a.previewElapsed = 0
+	a.previewStart = time.Now()
+	a.launchPreviewTicker()
+}
+
+func (a *App) pausePreview() {
+	if a.previewPlaying && !a.previewPaused {
+		a.previewElapsed = time.Since(a.previewStart)
+		a.previewPaused = true
+	}
 }
 
 func (a *App) spritePanel(c *ui.Context) {
@@ -377,6 +399,13 @@ func (a *App) clipEditor(c *ui.Context, sp *project.Sprite, name string, clip *p
 	}
 	ui.Row(c).Gap(6).Children(func() {
 		if a.previewPlaying {
+			if a.previewPaused {
+				if ui.Button(c, "▶").Label("Resume preview").Clicked() {
+					a.startPreview()
+				}
+			} else if ui.Button(c, "❚❚").Label("Pause preview").Clicked() {
+				a.pausePreview()
+			}
 			if ui.Button(c, "■").Label("Stop preview").Clicked() {
 				a.stopPreview()
 			}
@@ -415,6 +444,8 @@ func clipNames(sp *project.Sprite) []string {
 
 func (a *App) stopPreview() {
 	a.previewPlaying = false
+	a.previewPaused = false
+	a.previewElapsed = 0
 }
 
 func (a *App) sheetImgW(sp *project.Sprite) int {
@@ -450,7 +481,11 @@ func (a *App) spritePreview(c *ui.Context, sp *project.Sprite) {
 		}
 		if a.previewPlaying {
 			if clip, ok := sp.Animations[a.selClip]; ok && len(clip.Frames) > 0 {
-				pos := clipFrameAt(&clip, time.Since(a.previewStart))
+				elapsed := time.Since(a.previewStart)
+				if a.previewPaused {
+					elapsed = a.previewElapsed
+				}
+				pos := clipFrameAt(&clip, elapsed)
 				fr := frameRectFor(sp, iw, ih, clip.Frames[pos-1])
 				scale := minFloat32(140/fr.H, 250/fr.W)
 				if scale <= 0 {

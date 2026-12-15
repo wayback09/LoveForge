@@ -171,6 +171,11 @@ func (a *App) placeEntityFromTemplate(id string, tx, ty int) {
 
 func (a *App) objectsPanel(c *ui.Context) {
 	t := c.Theme()
+	if a.placeTemplate != "" {
+		ui.Box(c).FillWidth().Padding(8).Background(t.Accent).Radius(4).Children(func() {
+			ui.Text(c, "Placing "+a.placeTemplate+" — click the map to drop it. Click Place again to cancel.").FontSize(11).TextColor(t.AccentText).Wrap()
+		})
+	}
 	section(c, "Objects (templates)")
 	if a.proj == nil || len(a.proj.Templates) == 0 {
 		ui.Text(c, "No object templates yet. Add one, edit it, then Place instances on the map.").FontSize(11).TextColor(t.TextMuted).Wrap()
@@ -184,6 +189,7 @@ func (a *App) objectsPanel(c *ui.Context) {
 			active := tpl.ID == a.selTemplate
 			row := ui.Row(c).Gap(4).AlignItems(ui.Center)
 			row.Children(func() {
+				thumbBox(c, tpl.Sprite, a.images)
 				b := ui.Button(c, label).Label(tpl.ID).Grow(1).AlignItems(ui.Start)
 				if active {
 					b = b.Background(t.Accent).TextColor(t.AccentText)
@@ -341,14 +347,22 @@ func (a *App) assetsPanel(c *ui.Context) {
 		}
 		shown++
 		r := rel
-		if ui.Button(c, filepath.Base(rel)).Label(rel).FillWidth().AlignItems(ui.Start).Clicked() {
+		icon := "• "
+		switch strings.ToLower(filepath.Ext(rel)) {
+		case ".png", ".jpg", ".jpeg", ".gif":
+			icon = "▦ "
+		case ".wav", ".ogg", ".mp3":
+			icon = "♪ "
+		}
+		if ui.Button(c, icon+shorten(filepath.Base(rel), 28)).Label(rel).FillWidth().AlignItems(ui.Start).Clicked() {
+			a.selectedAsset = r
 			a.status = r
 		}
 	}
 	if shown == 0 {
 		ui.Text(c, "No assets match. Import one below.").FontSize(11).TextColor(t.TextMuted).Wrap()
 	}
-	if ui.Button(c, "Import…").Label("Import file into assets").FillWidth().Clicked() {
+	if ui.Button(c, "+ Import Asset").Label("Import file into assets").FillWidth().Clicked() {
 		a.importAsset()
 	}
 	ui.Text(c, "Imported files land in assets/imported/. Click a file to copy its project path into the status bar.").FontSize(11).TextColor(t.TextMuted).Wrap()
@@ -453,4 +467,194 @@ func (a *App) duplicateSelected() {
 	a.dirty = true
 	a.canvasDirty = true
 	a.status = fmt.Sprintf("Duplicated %d entit(ies)", len(newSet))
+}
+
+// --- Context-synced inspector panels (follow the left sidebar tab) ---
+
+func (a *App) tilesContext(c *ui.Context) {
+	t := c.Theme()
+	ui.Text(c, "Tileset").Bold().FontSize(16)
+	ts := a.currentTileset()
+	if ts == nil {
+		ui.Text(c, "Select a tile layer to inspect its tileset, selected tile and collision flags.").FontSize(11).TextColor(t.TextMuted).Wrap()
+		return
+	}
+	ui.Text(c, ts.Name).Bold()
+	ui.Text(c, ts.Image).FontSize(11).TextColor(t.TextMuted)
+	ui.Text(c, fmt.Sprintf("%d x %d tiles · %d tiles", ts.TileWidth, ts.TileHeight, ts.TileCount)).FontSize(11).TextColor(t.TextMuted)
+	if a.tileID > 0 {
+		if def := tileDefOf(ts, a.tileID); def != nil {
+			ui.Box(c).Height(4)
+			ui.Text(c, fmt.Sprintf("Tile %d · %s", a.tileID, def.Name)).Bold()
+			flags := []string{}
+			if def.Solid {
+				flags = append(flags, "solid")
+			}
+			if def.OneWay {
+				flags = append(flags, "one-way")
+			}
+			if def.Hazard {
+				flags = append(flags, "hazard")
+			}
+			if def.Trigger {
+				flags = append(flags, "trigger")
+			}
+			label := "no flags"
+			if len(flags) > 0 {
+				label = strings.Join(flags, " · ")
+			}
+			ui.Text(c, label).FontSize(11).TextColor(t.TextMuted)
+		}
+	}
+	if len(ts.Terrains) > 0 {
+		names := make([]string, len(ts.Terrains))
+		for i, tr := range ts.Terrains {
+			names[i] = tr.ID + " (" + tr.Mode + ")"
+		}
+		ui.Text(c, "Terrains: "+strings.Join(names, ", ")).FontSize(11).TextColor(t.TextMuted).Wrap()
+	}
+	ui.Text(c, "Edit flags in the Tiles tab below the palette.").FontSize(11).TextColor(t.TextMuted).Wrap()
+}
+
+func (a *App) objectContext(c *ui.Context, tpl *project.Entity) {
+	t := c.Theme()
+	ui.Text(c, "Object template").FontSize(11).TextColor(t.TextMuted)
+	ui.Text(c, shorten(tpl.Name, 30)).Bold().FontSize(16).SingleLine()
+	ui.Text(c, tpl.ID).FontSize(11).TextColor(t.TextMuted)
+	if tpl.Kind != "" {
+		ui.Text(c, "Kind: "+tpl.Kind).FontSize(11)
+	}
+	ui.Textf(c, "Size: %.0f x %.0f", tpl.W, tpl.H).FontSize(11)
+	if tpl.Preset.Type != "" && tpl.Preset.Type != "none" {
+		detail := tpl.Preset.Type
+		if tpl.Preset.Speed > 0 {
+			detail += fmt.Sprintf(" · speed %.0f", tpl.Preset.Speed)
+		}
+		ui.Text(c, "Preset: "+detail).FontSize(11)
+	} else {
+		ui.Text(c, "Preset: none").FontSize(11).TextColor(t.TextMuted)
+	}
+	if tpl.Sprite != nil {
+		ui.Text(c, "Sprite: "+tpl.Sprite.Image).FontSize(11).TextColor(t.TextMuted)
+		a.TextcCount(c, tpl)
+	} else {
+		ui.Text(c, "Sprite: none (colored box)").FontSize(11).TextColor(t.TextMuted)
+	}
+	if len(tpl.Behaviors) > 0 {
+		names := make([]string, len(tpl.Behaviors))
+		for i, b := range tpl.Behaviors {
+			names[i] = b.Type
+		}
+		ui.Text(c, "Behaviors: "+strings.Join(names, ", ")).FontSize(11)
+	}
+	if len(tpl.Events) > 0 {
+		ui.Text(c, "Event sheets: "+strings.Join(tpl.Events, ", ")).FontSize(11)
+	}
+	if len(tpl.Tags) > 0 {
+		ui.Text(c, "Tags: "+strings.Join(tpl.Tags, ", ")).FontSize(11).TextColor(t.TextMuted)
+	}
+	count := 0
+	if a.scene != nil {
+		for _, e := range a.scene.Entities {
+			if e.Template == tpl.ID {
+				count++
+			}
+		}
+	}
+	ui.Text(c, fmt.Sprintf("Instances in scene: %d", count)).FontSize(11).TextColor(t.TextMuted)
+	ui.Text(c, "Edit details in the Objects tab; Place drops a new instance on the map.").FontSize(11).TextColor(t.TextMuted).Wrap()
+}
+
+func (a *App) spriteContext(c *ui.Context) {
+	t := c.Theme()
+	ui.Text(c, "Sprite").Bold().FontSize(16)
+	e := a.spriteTargetEntity()
+	if e == nil {
+		ui.Text(c, "No entity or object selected. Select one on the map or in the Objects tab to edit its sprite, slices and animation clips.").FontSize(11).TextColor(t.TextMuted).Wrap()
+		return
+	}
+	if e.Sprite == nil {
+		ui.Text(c, e.ID+" has no sprite yet.").FontSize(11).TextColor(t.TextMuted)
+		ui.Text(c, "Use “Add sprite” in the Sprite tab.").FontSize(11).TextColor(t.TextMuted).Wrap()
+		return
+	}
+	sp := e.Sprite
+	ui.Text(c, "Editing: "+e.ID).FontSize(11).TextColor(t.TextMuted)
+	ui.Text(c, sp.Image).FontSize(11)
+	if len(sp.Slices) > 0 {
+		ui.Text(c, fmt.Sprintf("Packed: %d slices", len(sp.Slices))).FontSize(11)
+	} else {
+		ui.Text(c, fmt.Sprintf("Grid: %dx%d frames (margin %d, spacing %d)", sp.FrameWidth, sp.FrameHeight, sp.Margin, sp.Spacing)).FontSize(11)
+	}
+	ui.Textf(c, "Pivot %.2f, %.2f", sp.PivotX, sp.PivotY).FontSize(11)
+	if len(sp.Animations) > 0 {
+		ui.Text(c, "Clips: "+strings.Join(clipNames(sp), ", ")).FontSize(11).TextColor(t.TextMuted).Wrap()
+		if sp.Default != "" {
+			ui.Text(c, "Default clip: "+sp.Default).FontSize(11).TextColor(t.TextMuted)
+		}
+	} else {
+		ui.Text(c, "No animation clips yet.").FontSize(11).TextColor(t.TextMuted)
+	}
+	ui.Text(c, "Edit slicing, pivots and clips in the Sprite tab.").FontSize(11).TextColor(t.TextMuted).Wrap()
+}
+
+func (a *App) assetContext(c *ui.Context) {
+	t := c.Theme()
+	ui.Text(c, "Asset").Bold().FontSize(16)
+	if a.selectedAsset == "" {
+		ui.Text(c, "Select a file in the Assets tab to see its details here.").FontSize(11).TextColor(t.TextMuted).Wrap()
+		return
+	}
+	ui.Text(c, shorten(filepath.Base(a.selectedAsset), 30)).Bold().SingleLine()
+	ui.Text(c, a.selectedAsset).FontSize(11).TextColor(t.TextMuted).Wrap()
+	kind := "file"
+	switch strings.ToLower(filepath.Ext(a.selectedAsset)) {
+	case ".png", ".jpg", ".jpeg", ".gif":
+		kind = "image"
+	case ".wav", ".ogg", ".mp3":
+		kind = "audio"
+	}
+	ui.Text(c, "Type: "+kind).FontSize(11)
+	if a.proj != nil {
+		if st, err := os.Stat(filepath.Join(a.proj.Root, filepath.FromSlash(a.selectedAsset))); err == nil {
+			ui.Text(c, fmt.Sprintf("Size: %d bytes", st.Size())).FontSize(11).TextColor(t.TextMuted)
+		}
+	}
+}
+
+// TextcCount is a tiny helper kept local to panels.go (clip count line).
+func (a *App) TextcCount(c *ui.Context, tpl *project.Entity) {
+	if tpl.Sprite != nil && len(tpl.Sprite.Animations) > 0 {
+		ui.Text(c, fmt.Sprintf("Clips: %d (%s)", len(tpl.Sprite.Animations), strings.Join(clipNames(tpl.Sprite), ", "))).FontSize(11).TextColor(c.Theme().TextMuted).Wrap()
+	}
+}
+
+// thumbBox draws a template's first sprite frame as a small thumbnail.
+func thumbBox(c *ui.Context, sp *project.Sprite, images *imageCache) ui.Element {
+	box := ui.Box(c).Size(30, 30).Radius(4)
+	if sp == nil || sp.Image == "" {
+		box.Draw(func(p *ui.Painter, r ui.Rect) {
+			p.Fill(r, ui.RGB(46, 50, 66), 4)
+		})
+		return box
+	}
+	img, _ := images.get(sp.Image)
+	box.Draw(func(p *ui.Painter, r ui.Rect) {
+		p.Fill(r, ui.RGB(46, 50, 66), 4)
+		if img == nil {
+			return
+		}
+		iw, ih := img.Size()
+		if iw <= 0 || ih <= 0 {
+			return
+		}
+		fr := frameRectFor(sp, iw, ih, 1)
+		s := minFloat32(24/fr.W, 24/fr.H)
+		if s <= 0 {
+			s = 1
+		}
+		dst := ui.Rect{X: r.X + (r.W-fr.W*s)/2, Y: r.Y + (r.H-fr.H*s)/2, W: fr.W * s, H: fr.H * s}
+		p.ImageRegion(img, fr, dst, ui.ImageOptions{FlipX: sp.FlipX, FlipY: sp.FlipY})
+	})
+	return box
 }

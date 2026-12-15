@@ -14,8 +14,26 @@ import (
 
 func (a *App) inspector(c *ui.Context) {
 	t := c.Theme()
-	if len(a.selSet) > 1 {
+	if len(a.selSet) > 1 && a.tab == 0 {
 		a.bulkInspector(c)
+		return
+	}
+	// The inspector follows the left sidebar context so it never shows
+	// stale scene properties while browsing other panels.
+	switch a.leftTab {
+	case 1:
+		a.tilesContext(c)
+		return
+	case 2:
+		if tpl := a.templateByID(a.selTemplate); tpl != nil {
+			a.objectContext(c, tpl)
+			return
+		}
+	case 3:
+		a.spriteContext(c)
+		return
+	case 4:
+		a.assetContext(c)
 		return
 	}
 	if e := a.selectedEntityPtr(); e != nil {
@@ -38,7 +56,7 @@ func (a *App) entityInspector(c *ui.Context, e *project.Entity) {
 	t := c.Theme()
 	res := a.resolved(e)
 	ui.Text(c, "Entity").FontSize(11).TextColor(t.TextMuted)
-	ui.Text(c, e.Name).Bold().FontSize(16)
+	ui.Text(c, shorten(e.Name, 30)).Bold().FontSize(16).SingleLine()
 	if e.Template != "" {
 		ui.Text(c, "Template: "+e.Template).FontSize(11).TextColor(t.TextMuted)
 		if res != nil && (e.W <= 0 || e.Sprite == nil) {
@@ -53,11 +71,21 @@ func (a *App) entityInspector(c *ui.Context, e *project.Entity) {
 	textField(c, "ID", &e.ID, func() { a.dirty = true })
 	textField(c, "Name", &e.Name, func() { a.dirty = true; a.canvasDirty = true })
 	a.numberRow(c, "Position", &e.X, &e.Y)
-	a.numberRow(c, "Size", &e.W, &e.H)
-	if e.W <= 0 || e.H <= 0 {
-		if res != nil {
-			ui.Textf(c, "Runtime size: %.0f x %.0f", res.W, res.H).FontSize(11).TextColor(t.TextMuted)
+	// Show inherited dimensions (template/sprite) instead of 0; editing a
+	// field writes an explicit override on this instance.
+	dispW, dispH := e.W, e.H
+	if res != nil {
+		if dispW <= 0 {
+			dispW = res.W
 		}
+		if dispH <= 0 {
+			dispH = res.H
+		}
+	}
+	a.numberRow(c, "Size", &dispW, &dispH)
+	e.W, e.H = dispW, dispH
+	if res != nil && (e.W <= 0 || e.H <= 0) {
+		ui.Textf(c, "Runtime size: %.0f x %.0f", res.W, res.H).FontSize(11).TextColor(t.TextMuted)
 	}
 
 	ui.Box(c).Height(4)
@@ -67,6 +95,36 @@ func (a *App) entityInspector(c *ui.Context, e *project.Entity) {
 		preset.Type = "none"
 		if res != nil && res.Preset.Type != "" {
 			preset = res.Preset
+		}
+	}
+	// Display inherited preset values (not zeros) for unset fields.
+	if res != nil && res.Preset.Type != "" {
+		if preset.Speed == 0 {
+			preset.Speed = res.Preset.Speed
+		}
+		if preset.Accel == 0 {
+			preset.Accel = res.Preset.Accel
+		}
+		if preset.Friction == 0 {
+			preset.Friction = res.Preset.Friction
+		}
+		if preset.Gravity == 0 {
+			preset.Gravity = res.Preset.Gravity
+		}
+		if preset.JumpSpeed == 0 {
+			preset.JumpSpeed = res.Preset.JumpSpeed
+		}
+		if preset.CoyoteTime == 0 {
+			preset.CoyoteTime = res.Preset.CoyoteTime
+		}
+		if preset.JumpBuffer == 0 {
+			preset.JumpBuffer = res.Preset.JumpBuffer
+		}
+		if preset.MaxFall == 0 {
+			preset.MaxFall = res.Preset.MaxFall
+		}
+		if res.Preset.EightWay {
+			preset.EightWay = true
 		}
 	}
 	types := []string{"none", "top_down_rpg", "platformer"}
@@ -167,7 +225,7 @@ func (a *App) triggerInspector(c *ui.Context, tr *project.Trigger) {
 
 func (a *App) sceneInspector(c *ui.Context) {
 	t := c.Theme()
-	ui.Text(c, a.scene.Name).Bold().FontSize(16)
+	ui.Text(c, shorten(a.scene.Name, 30)).Bold().FontSize(16).SingleLine()
 	textField(c, "Scene ID", &a.scene.ID, func() { a.dirty = true })
 	textField(c, "Name", &a.scene.Name, func() { a.dirty = true })
 	w := float64(a.scene.Size.Width)

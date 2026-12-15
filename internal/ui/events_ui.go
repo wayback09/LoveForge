@@ -66,6 +66,13 @@ func (a *App) eventsWorkspace(c *ui.Context) {
 				if ui.Button(c, "Validate").Clicked() {
 					a.validateSheet()
 				}
+				if a.sheetMsg != "" {
+					msgColor := t.Success
+					if a.sheetMsgErr {
+						msgColor = t.Danger
+					}
+					ui.Text(c, a.sheetMsg).FontSize(11).TextColor(msgColor)
+				}
 				ui.Spacer(c)
 				if a.sheetDirty {
 					ui.Text(c, "unsaved").FontSize(11).TextColor(ui.RGB(238, 202, 92))
@@ -285,10 +292,10 @@ func (a *App) conditionRow(c *ui.Context, b *project.EventBlock, i int) {
 				ui.Spacer(c)
 				a.entityField(c, "Entity", &cond.Entity)
 				a.entityField(c, "Other", &cond.Other)
-				ui.NumberInput(c, &cond.Distance, 0, 10000, 1).Label("Distance").Width(90).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &cond.Distance, 0, 10000, 1).Label("Distance").Width(112).OnChange(func() { a.sheetDirty = true })
 			case "chance":
 				ui.Spacer(c)
-				ui.NumberInput(c, &cond.Percent, 0, 100, 1).Label("Percent").Width(90).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &cond.Percent, 0, 100, 1).Label("Percent").Width(112).OnChange(func() { a.sheetDirty = true })
 			case "has_property":
 				ui.Spacer(c)
 				a.entityField(c, "Entity", &cond.Entity)
@@ -312,22 +319,22 @@ func (a *App) actionRow(c *ui.Context, b *project.EventBlock, i int) {
 			switch act.Type {
 			case "move_entity":
 				a.entityField(c, "Entity", &act.Entity)
-				ui.NumberInput(c, &act.DX, -10000, 10000, 1).Label("dx").Width(90).OnChange(func() { a.sheetDirty = true })
-				ui.NumberInput(c, &act.DY, -10000, 10000, 1).Label("dy").Width(90).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.DX, -10000, 10000, 1).Label("dx").Width(112).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.DY, -10000, 10000, 1).Label("dy").Width(112).OnChange(func() { a.sheetDirty = true })
 			case "set_velocity":
 				a.entityField(c, "Entity", &act.Entity)
-				ui.NumberInput(c, &act.VX, -10000, 10000, 1).Label("vx").Width(90).OnChange(func() { a.sheetDirty = true })
-				ui.NumberInput(c, &act.VY, -10000, 10000, 1).Label("vy").Width(90).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.VX, -10000, 10000, 1).Label("vx").Width(112).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.VY, -10000, 10000, 1).Label("vy").Width(112).OnChange(func() { a.sheetDirty = true })
 			case "play_animation":
 				a.entityField(c, "Entity", &act.Entity)
 				ui.TextInput(c, &act.Animation).Label("Animation").Width(120).OnChange(func() { a.sheetDirty = true })
 			case "play_sound":
 				ui.TextInput(c, &act.Path).Label("Sound").Width(210).OnChange(func() { a.sheetDirty = true })
-				ui.NumberInput(c, &act.Volume, 0, 1, 0.05).Label("Volume").Width(90).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.Volume, 0, 1, 0.05).Label("Volume").Width(112).OnChange(func() { a.sheetDirty = true })
 				ui.Toggle(c, &act.Loop, "Loop").OnChange(func() { a.sheetDirty = true })
 			case "set_variable":
 				ui.TextInput(c, &act.Variable).Label("Variable").Width(110).OnChange(func() { a.sheetDirty = true })
-				ui.Select(c, &act.Op, project.AssignOps).Label("Operation").Width(70).OnChange(func() { a.sheetDirty = true })
+				ui.Select(c, &act.Op, project.AssignOps).Label("Operation").Width(84).OnChange(func() { a.sheetDirty = true })
 				a.valueEditor(c, &act.Value, "value")
 			case "change_scene":
 				opts := append([]string(nil), a.scenes...)
@@ -338,25 +345,25 @@ func (a *App) actionRow(c *ui.Context, b *project.EventBlock, i int) {
 			case "show_dialogue":
 				ui.TextInput(c, &act.Speaker).Label("Speaker").Width(120).OnChange(func() { a.sheetDirty = true })
 				ui.TextInput(c, &act.Text).Label("Text").Width(230).OnChange(func() { a.sheetDirty = true })
-				ui.NumberInput(c, &act.Seconds, 0, 120, 0.5).Label("Seconds").Width(90).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.Seconds, 0, 120, 0.5).Label("Seconds").Width(112).OnChange(func() { a.sheetDirty = true })
 			case "spawn_entity":
 				opts := a.prefabOptions()
 				if !contains(opts, act.Prefab) {
 					opts = append(opts, act.Prefab)
 				}
 				ui.Select(c, &act.Prefab, opts).Label("Prefab").Width(150).OnChange(func() { a.sheetDirty = true })
-				ui.NumberInput(c, &act.X, -10000, 10000, 1).Label("x").Width(90).OnChange(func() { a.sheetDirty = true })
-				ui.NumberInput(c, &act.Y, -10000, 10000, 1).Label("y").Width(90).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.X, -10000, 10000, 1).Label("x").Width(112).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.Y, -10000, 10000, 1).Label("y").Width(112).OnChange(func() { a.sheetDirty = true })
 			case "destroy_entity", "camera_follow":
 				a.entityField(c, "Entity", &act.Entity)
 			case "emit_signal":
 				ui.TextInput(c, &act.Signal).Label("Signal").Width(180).OnChange(func() { a.sheetDirty = true })
 			case "camera_shake":
-				ui.NumberInput(c, &act.Intensity, 0, 100, 0.5).Label("Intensity").Width(100).OnChange(func() { a.sheetDirty = true })
-				ui.NumberInput(c, &act.Duration, 0, 60, 0.1).Label("Duration").Width(100).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.Intensity, 0, 100, 0.5).Label("Intensity").Width(116).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.Duration, 0, 60, 0.1).Label("Duration").Width(116).OnChange(func() { a.sheetDirty = true })
 			case "set_gravity_scale":
 				a.entityField(c, "Entity", &act.Entity)
-				ui.NumberInput(c, &act.Scale, 0, 20, 0.1).Label("Scale").Width(100).OnChange(func() { a.sheetDirty = true })
+				ui.NumberInput(c, &act.Scale, 0, 20, 0.1).Label("Scale").Width(116).OnChange(func() { a.sheetDirty = true })
 			case "log":
 				ui.TextInput(c, &act.Message).Label("Message").Width(300).OnChange(func() { a.sheetDirty = true })
 			}
@@ -377,7 +384,7 @@ func (a *App) valueEditor(c *ui.Context, v *project.Value, label string) {
 	ui.Select(c, &v.Type, project.ValueTypes).Label(label + " type").Width(120).OnChange(func() { a.sheetDirty = true })
 	switch v.Type {
 	case "number":
-		ui.NumberInput(c, &v.Number, -1e9, 1e9, 1).Label(label).Width(100).OnChange(func() { a.sheetDirty = true })
+		ui.NumberInput(c, &v.Number, -1e9, 1e9, 1).Label(label).Width(116).OnChange(func() { a.sheetDirty = true })
 	case "string":
 		ui.TextInput(c, &v.String).Label(label).Width(160).OnChange(func() { a.sheetDirty = true })
 	case "bool":
@@ -388,8 +395,8 @@ func (a *App) valueEditor(c *ui.Context, v *project.Value, label string) {
 		ui.TextInput(c, &v.Entity).Label("Entity").Width(110).OnChange(func() { a.sheetDirty = true })
 		ui.TextInput(c, &v.Name).Label("Property").Width(120).OnChange(func() { a.sheetDirty = true })
 	case "random":
-		ui.NumberInput(c, &v.Min, -1e9, 1e9, 1).Label("Min").Width(90).OnChange(func() { a.sheetDirty = true })
-		ui.NumberInput(c, &v.Max, -1e9, 1e9, 1).Label("Max").Width(90).OnChange(func() { a.sheetDirty = true })
+		ui.NumberInput(c, &v.Min, -1e9, 1e9, 1).Label("Min").Width(112).OnChange(func() { a.sheetDirty = true })
+		ui.NumberInput(c, &v.Max, -1e9, 1e9, 1).Label("Max").Width(112).OnChange(func() { a.sheetDirty = true })
 	}
 	_ = t
 }
@@ -533,6 +540,12 @@ func (a *App) validateSheet() {
 	sheets, err := a.proj.ListSheets()
 	if err != nil {
 		a.errorf("%v", err)
+		msg := err.Error()
+		if r := []rune(msg); len(r) > 90 {
+			msg = string(r[:90])
+		}
+		a.sheetMsg = msg
+		a.sheetMsgErr = true
 		return
 	}
 	var errs []string
@@ -548,8 +561,16 @@ func (a *App) validateSheet() {
 	}
 	if len(errs) > 0 {
 		a.errorf("%s", strings.Join(errs, "; "))
+		msg := errs[0]
+		if r := []rune(msg); len(r) > 90 {
+			msg = string(r[:90])
+		}
+		a.sheetMsg = msg
+		a.sheetMsgErr = true
 		return
 	}
+	a.sheetMsg = "All sheets valid ✓"
+	a.sheetMsgErr = false
 	a.logf("Event sheets validated")
 }
 

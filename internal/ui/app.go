@@ -68,12 +68,15 @@ type App struct {
 	selCell            int
 	selSlice           int
 	previewPlaying     bool
+	previewPaused      bool
+	previewElapsed     time.Duration
 	previewStart       time.Time
 	pvScale            float32
 	pvPadX, pvPadY     float32
 	pvImgW, pvImgH     int
 	sheetFilter        string
 	assets             []string
+	selectedAsset      string
 	assetFilter        string
 
 	selectedEntity  string
@@ -86,6 +89,7 @@ type App struct {
 	dragOrig        map[string][2]float64
 	showDebugger    bool
 	debugLines      []string
+	debugScene      string
 	debugReadAt     time.Time
 	selectedTile    int
 	addingProp      bool
@@ -106,11 +110,13 @@ type App struct {
 	showConsole bool
 
 	// Events editor.
-	sheets     []string
-	sheet      *project.EventSheet
-	sheetPath  string
-	block      int
-	sheetDirty bool
+	sheets      []string
+	sheet       *project.EventSheet
+	sheetPath   string
+	block       int
+	sheetDirty  bool
+	sheetMsg    string
+	sheetMsgErr bool
 
 	settings       appSettings
 	settingsForm   appSettings
@@ -246,7 +252,9 @@ func Run() error {
 	mygo.App.WhenReady(func() {
 		winW, winH, winX, winY := 1280, 820, 0, 0
 		if loaded.WindowW > 0 && loaded.WindowH > 0 {
-			winW, winH, winX, winY = loaded.WindowW, loaded.WindowH, loaded.WindowX, loaded.WindowY
+			// Restore size only: saved positions use a different origin
+			// than WindowOptions X/Y and landed windows off-screen.
+			winW, winH = loaded.WindowW, loaded.WindowH
 		}
 		a.win = mygo.NewWindow(mygo.WindowOptions{
 			Title:     "LoveForge",
@@ -816,13 +824,19 @@ func (a *App) saveSheet() {
 	}
 	if err := a.proj.SaveSheet(a.sheetPath, a.sheet); err != nil {
 		a.errorf("save events: %v", err)
+		a.sheetMsg = fmt.Sprintf("save events: %v", err)
+		a.sheetMsgErr = true
 		return
 	}
 	if _, err := compiler.CompileProject(a.proj); err != nil {
 		a.errorf("compile events: %v", err)
+		a.sheetMsg = fmt.Sprintf("compile events: %v", err)
+		a.sheetMsgErr = true
 		return
 	}
 	a.sheetDirty = false
+	a.sheetMsg = "Saved & compiled ✓"
+	a.sheetMsgErr = false
 	a.logf("Saved event sheet %s", a.sheet.Name)
 	if a.runner != nil && a.runner.Running() {
 		_ = a.runner.Notify(runner.ReloadScripts)
@@ -924,6 +938,7 @@ func (a *App) refreshDebug() {
 	if err := json.Unmarshal(data, &dump); err != nil {
 		return
 	}
+	a.debugScene = dump.Scene
 	lines := []string{fmt.Sprintf("scene %s · %.0f fps · t=%.1fs", dump.Scene, dump.FPS, dump.Time)}
 	keys := make([]string, 0, len(dump.Vars))
 	for k := range dump.Vars {

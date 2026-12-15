@@ -55,7 +55,7 @@ func (a *App) header(c *ui.Context) {
 		ui.Text(c, "LÖVE 11.5 game maker").FontSize(11).TextColor(t.TextMuted)
 		if a.proj != nil {
 			ui.Text(c, "/").TextColor(t.TextMuted)
-			ui.Text(c, a.proj.Name).Bold()
+			ui.Text(c, shorten(a.proj.Name, 26)).Bold().SingleLine()
 			if a.dirty {
 				ui.Text(c, "unsaved").FontSize(11).TextColor(ui.RGB(238, 202, 92))
 			}
@@ -141,9 +141,14 @@ func (a *App) toolbar(c *ui.Context) {
 		if ui.Button(c, "▷").Label("Play current scene").Clicked() {
 			a.playScene()
 		}
+		// Fixed-width slot: playtest controls never shift when state changes.
+		runText := ""
+		runColor := t.TextMuted
 		if a.runner != nil && a.runner.Running() {
-			ui.Text(c, "● running").FontSize(11).TextColor(ui.RGB(86, 208, 182))
+			runText = "● running"
+			runColor = ui.RGB(86, 208, 182)
 		}
+		ui.Text(c, runText).FontSize(11).TextColor(runColor).Width(72)
 		ui.Box(c).Width(1).Height(22).Background(t.Border)
 		if a.tab == 0 {
 			tools := []struct {
@@ -463,7 +468,25 @@ func (a *App) rightPanel(c *ui.Context) {
 	ui.Column(c).Width(300).FillHeight().Padding(10).Gap(8).Background(ui.RGB(24, 27, 41)).BorderWidth(0, 0, 0, 1).BorderColor(t.Border).Children(func() {
 		if a.tab == 1 {
 			ui.Text(c, "Event sheet").Bold().FontSize(14)
-			ui.Text(c, "Edit conditions and actions on the canvas; the compiler writes readable Lua on save.").FontSize(11).TextColor(t.TextMuted).Wrap()
+			if a.sheet == nil {
+				ui.Text(c, "Choose a sheet on the left…").FontSize(11).TextColor(t.TextMuted).Wrap()
+			} else {
+				ui.Text(c, fmt.Sprintf("ID: %s", a.sheet.ID)).FontSize(12)
+				ui.Text(c, fmt.Sprintf("Name: %s", a.sheet.Name)).FontSize(12)
+				ui.Text(c, fmt.Sprintf("Scope: %s", a.sheet.Scope)).FontSize(12)
+				ui.Text(c, fmt.Sprintf("Path: %s", a.sheetPath)).FontSize(12).Wrap()
+				ui.Text(c, fmt.Sprintf("Blocks: %d", len(a.sheet.Blocks))).FontSize(12)
+				if a.sheetDirty {
+					ui.Text(c, "unsaved changes").FontSize(11).TextColor(ui.RGB(238, 202, 92))
+				}
+				if a.sheetMsg != "" {
+					msgColor := t.Success
+					if a.sheetMsgErr {
+						msgColor = t.Danger
+					}
+					ui.Text(c, a.sheetMsg).FontSize(11).TextColor(msgColor).Wrap()
+				}
+			}
 			return
 		}
 		ui.Scroll(c).Grow(1).Children(func() {
@@ -714,6 +737,15 @@ func (a *App) debuggerPanel(c *ui.Context) {
 				a.showDebugger = false
 			}
 		})
+		runningScene := a.debugScene
+		if runningScene == "" {
+			runningScene = "—"
+		}
+		state := "stopped"
+		if a.runner != nil && a.runner.Running() {
+			state = "running"
+		}
+		ui.Text(c, fmt.Sprintf("Running scene: %s · Open in editor: %s · playtest %s", runningScene, a.scenePath, state)).FontSize(11).TextColor(t.TextMuted).PaddingLeft(8).PaddingTop(4)
 		ui.Scroll(c).Grow(1).Padding(8).Children(func() {
 			ui.Column(c).Gap(1).Children(func() {
 				if len(a.debugLines) == 0 {
