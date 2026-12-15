@@ -1,0 +1,438 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://loveforge.dev/schemas/scene.schema.json",
+  "title": "LoveForge scene",
+  "description": "A playable scene stored at scenes/<id>.json: layered tile grids, collision cells, triggers and entity instances.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "id",
+    "name",
+    "size",
+    "tileSize",
+    "layers"
+  ],
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Scene ID; matches the file name."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Scene width in tiles."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Scene height in tiles."
+        }
+      }
+    },
+    "tileSize": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 128,
+      "description": "Tile size in pixels used by this scene."
+    },
+    "background": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "Clear color behind the layers; falls back to display.background."
+    },
+    "variables": {
+      "type": "object",
+      "description": "Scene-wide variables initialized when the scene starts.",
+      "additionalProperties": true
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Draw order: later layers draw on top. Standard scenes contain Ground, Decor, Collision and Foreground layers.",
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "description": "Named trigger rectangles in scene pixels.",
+      "items": {
+        "$ref": "#/$defs/trigger"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "IDs of scene-scope event sheets run when this scene is active.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Camera follow behaviour.",
+      "properties": {
+        "follow": {
+          "type": "string",
+          "description": "Entity ID or tag the camera centers on."
+        },
+        "smooth": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Follow smoothing factor (higher is faster)."
+        },
+        "clamp": {
+          "type": "boolean",
+          "description": "Keep the camera inside the scene bounds."
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0.1,
+          "description": "Camera zoom; 1 is native size."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type",
+        "visible",
+        "opacity",
+        "data"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "tile",
+            "collision"
+          ],
+          "description": "tile: tile IDs into tileset. collision: cell codes."
+        },
+        "tileset": {
+          "type": "string",
+          "description": "Tileset ID for tile layers."
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "Locked layers cannot be painted in the editor."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "data": {
+          "type": "array",
+          "description": "Row-major grid of width*height integers. Tile layers: 0 is empty, otherwise 1-based tile IDs. Collision layers: 0 empty, 1 solid, 2 one-way, 3 hazard, 4 reserved/trigger cell.",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number",
+          "description": "Left edge in scene pixels."
+        },
+        "y": {
+          "type": "number",
+          "description": "Top edge in scene pixels."
+        },
+        "w": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "event": {
+          "type": "string",
+          "description": "Optional signal name emitted while an entity overlaps the zone."
+        },
+        "once": {
+          "type": "boolean",
+          "description": "Emit only the first time an entity enters."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Defaults to true when omitted."
+        }
+      }
+    },
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "",
+            "none",
+            "top_down_rpg",
+            "platformer"
+          ]
+        },
+        "eightWay": {
+          "type": "boolean"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "accel": {
+          "type": "number"
+        },
+        "friction": {
+          "type": "number"
+        },
+        "gravity": {
+          "type": "number"
+        },
+        "jumpSpeed": {
+          "type": "number"
+        },
+        "coyoteTime": {
+          "type": "number"
+        },
+        "jumpBuffer": {
+          "type": "number"
+        },
+        "maxFall": {
+          "type": "number"
+        },
+        "gravityScale": {
+          "type": "number"
+        }
+      }
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frames",
+        "fps",
+        "loop"
+      ],
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "fps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "loop": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sprite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image",
+        "frameWidth",
+        "frameHeight"
+      ],
+      "properties": {
+        "image": {
+          "type": "string"
+        },
+        "frameWidth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frameHeight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "default": {
+          "type": "string"
+        },
+        "animations": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/animation"
+          }
+        },
+        "offsetX": {
+          "type": "number"
+        },
+        "offsetY": {
+          "type": "number"
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string",
+          "description": "Project entity template ID; unspecified fields are inherited."
+        },
+        "kind": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "rotation": {
+          "type": "number"
+        },
+        "facing": {
+          "type": "string"
+        },
+        "preset": {
+          "$ref": "#/$defs/preset"
+        },
+        "sprite": {
+          "$ref": "#/$defs/sprite"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "behaviors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/behavior"
+          }
+        }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Attachable built-in component (GDevelop-style behavior). Runs every tick after the movement preset, in list order.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "patrol",
+            "bob",
+            "spin",
+            "draggable",
+            "health_regen"
+          ],
+          "description": "patrol: walk back and forth around spawn (speed px/s, distance px). bob: sine offset around spawn (amount px, period s). spin: rotate at speed degrees/s. draggable: follow the pointer while held. health_regen: regain properties.health at speed hp/s up to properties.maxHealth."
+        },
+        "speed": {
+          "type": "number"
+        },
+        "distance": {
+          "type": "number"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "period": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

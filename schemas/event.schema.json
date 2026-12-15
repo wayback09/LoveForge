@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://loveforge.dev/schemas/event.schema.json",
+  "title": "LoveForge event sheet",
+  "description": "Source document for the visual event-sheet compiler at events/<id>.json. The compiler emits deterministic Lua to scripts/events/<id>.lua exposing M.handlers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "id",
+    "name",
+    "scope",
+    "blocks"
+  ],
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Sheet ID; matches the file name and the compiled Lua module name."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "entity",
+        "scene",
+        "global"
+      ],
+      "description": "entity sheets are attached to entity templates, scene sheets to scenes, global sheets always run."
+    },
+    "description": {
+      "type": "string"
+    },
+    "variables": {
+      "type": "object",
+      "description": "Sheet-local variables initialized before the first block runs.",
+      "additionalProperties": true
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    }
+  },
+  "$defs": {
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A no-code expression. number: literal; string: literal text; bool: literal truth value; variable: read a variable by name; entity_property: read entity by its own ID or 'self'; random: uniform random number in [min, max].",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "number",
+            "string",
+            "bool",
+            "variable",
+            "entity_property",
+            "random"
+          ],
+          "default": "number"
+        },
+        "number": {
+          "type": "number"
+        },
+        "string": {
+          "type": "string"
+        },
+        "bool": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "description": "Variable or property name."
+        },
+        "entity": {
+          "type": "string",
+          "description": "Entity ID or 'self' for entity_property."
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "trigger"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Disabled blocks compile to nothing; defaults to true."
+        },
+        "trigger": {
+          "$ref": "#/$defs/trigger"
+        },
+        "logic": {
+          "type": "string",
+          "enum": [
+            "all",
+            "any"
+          ],
+          "description": "How conditions combine; defaults to all."
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "subEvents": {
+          "type": "array",
+          "description": "Nested blocks that run only when this block's trigger and conditions pass. Their trigger is inherited from the parent (any trigger value on a sub-event is ignored).",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "scene_start",
+            "every_frame",
+            "key_pressed",
+            "key_released",
+            "trigger_enter",
+            "trigger_exit",
+            "signal",
+            "collision_enter",
+            "collision_exit"
+          ],
+          "description": "scene_start: once when the scene begins; every_frame: each tick before actions; key_pressed/key_released: L\u00d6VE key constant in key; trigger_enter/trigger_exit: named trigger zone in trigger; signal: custom signal in signal; collision_enter/collision_exit: entity or tag in other."
+        },
+        "key": {
+          "type": "string",
+          "description": "L\u00d6VE key constant, for example space or e."
+        },
+        "trigger": {
+          "type": "string",
+          "description": "Trigger ID or name from the scene."
+        },
+        "signal": {
+          "type": "string",
+          "description": "Signal name for signal triggers."
+        },
+        "other": {
+          "type": "string",
+          "description": "Entity ID, template ID or tag that triggered a collision event."
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Optional delay before the trigger fires, in seconds."
+        },
+        "repeat": {
+          "type": "boolean",
+          "description": "Allow the trigger to fire repeatedly (every_frame and repeating zones)."
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "compare_variable",
+            "key_down",
+            "entity_overlaps",
+            "entity_on_ground",
+            "distance_less",
+            "chance",
+            "entity_alive",
+            "has_property"
+          ],
+          "description": "compare_variable: variable op value; key_down: key is held; entity_overlaps: entity overlaps other (trigger name, entity ID/tag or 'self'); entity_on_ground: platformer ground check; distance_less: entity within distance of other; chance: percent probability per evaluation; entity_alive: entity exists; has_property: entity has truthy property."
+        },
+        "variable": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ],
+          "default": "eq"
+        },
+        "value": {
+          "$ref": "#/$defs/value"
+        },
+        "entity": {
+          "type": "string",
+          "description": "Entity ID or 'self'."
+        },
+        "other": {
+          "type": "string",
+          "description": "Second entity ID, tag, or trigger name."
+        },
+        "key": {
+          "type": "string"
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "move_entity",
+            "set_velocity",
+            "play_animation",
+            "play_sound",
+            "set_variable",
+            "change_scene",
+            "show_dialogue",
+            "spawn_entity",
+            "destroy_entity",
+            "emit_signal",
+            "camera_follow",
+            "camera_shake",
+            "set_gravity_scale",
+            "restart_scene",
+            "log"
+          ],
+          "description": "move_entity: offset by dx,dy (or teleport when speed is 0 and value is bool); set_velocity: set vx,vy; play_animation: animation on entity; play_sound: path with volume and loop; set_variable: variable op value (set/add/sub/mul/div); change_scene: scene path or ID; show_dialogue: speaker and text; spawn_entity: prefab at x,y; destroy_entity; emit_signal; camera_follow: entity with smooth; camera_shake: intensity and duration; set_gravity_scale: scale on entity; restart_scene; log: message."
+        },
+        "entity": {
+          "type": "string",
+          "description": "Entity ID or 'self'."
+        },
+        "variable": {
+          "type": "string"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "set",
+            "add",
+            "sub",
+            "mul",
+            "div"
+          ],
+          "default": "set"
+        },
+        "value": {
+          "$ref": "#/$defs/value"
+        },
+        "dx": {
+          "type": "number"
+        },
+        "dy": {
+          "type": "number"
+        },
+        "vx": {
+          "type": "number"
+        },
+        "vy": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "path": {
+          "type": "string",
+          "description": "Project-relative asset path for play_sound."
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "scene": {
+          "type": "string",
+          "description": "Scene ID or path, for change_scene."
+        },
+        "speaker": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "prefab": {
+          "type": "string",
+          "description": "Template ID or existing entity ID to clone."
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "animation": {
+          "type": "string"
+        },
+        "signal": {
+          "type": "string"
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scale": {
+          "type": "number"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

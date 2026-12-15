@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "player",
+  "name": "Player reactions",
+  "scope": "entity",
+  "description": "",
+  "blocks": [
+    {
+      "id": "guide",
+      "name": "Talk to the elder",
+      "trigger": {
+        "type": "trigger_enter",
+        "trigger": "guide"
+      },
+      "logic": "all",
+      "actions": [
+        {
+          "type": "show_dialogue",
+          "speaker": "Elder Maren",
+          "text": "The pond is cold, but the crystals are colder. Walk into them.",
+          "seconds": 3.5
+        },
+        {
+          "type": "play_sound",
+          "path": "assets/audio/blip.wav",
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "name": "Fell in the water",
+      "trigger": {
+        "type": "collision_enter",
+        "other": "crystal"
+      },
+      "logic": "all",
+      "actions": []
+    }
+  ]
+}

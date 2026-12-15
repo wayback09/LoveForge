@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "level2",
+  "name": "Summit goal",
+  "scope": "scene",
+  "description": "",
+  "blocks": [
+    {
+      "id": "finish",
+      "name": "Finish",
+      "trigger": {
+        "type": "trigger_enter",
+        "trigger": "finish"
+      },
+      "logic": "all",
+      "actions": [
+        {
+          "type": "show_dialogue",
+          "speaker": "Runner",
+          "text": "The sunrise is worth every spike. You win!",
+          "seconds": 5
+        },
+        {
+          "type": "set_variable",
+          "variable": "finished",
+          "op": "set",
+          "value": {
+            "type": "bool",
+            "bool": true
+          }
+        },
+        {
+          "type": "play_sound",
+          "path": "assets/audio/pickup.wav",
+          "volume": 0.7
+        }
+      ]
+    }
+  ]
+}

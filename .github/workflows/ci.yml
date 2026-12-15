@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install Linux editor dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev pkg-config gcc
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
+      - name: Build
+        run: go build -trimpath -o loveforge ./cmd/loveforge
+      - name: Validate templates
+        run: |
+          ./loveforge validate templates/topdown-rpg
+          ./loveforge validate templates/platformer
+          ./loveforge compile templates/topdown-rpg
+          ./loveforge compile templates/platformer

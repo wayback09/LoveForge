@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "id": "cave",
+  "name": "Cave",
+  "image": "assets/tilesets/cave.png",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "columns": 8,
+  "tileCount": 48,
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 17,
+      "name": "Water",
+      "solid": true
+    },
+    {
+      "id": 21,
+      "name": "Rock",
+      "solid": true
+    },
+    {
+      "id": 22,
+      "name": "Tree",
+      "solid": true
+    },
+    {
+      "id": 24,
+      "name": "Fence",
+      "solid": true
+    },
+    {
+      "id": 25,
+      "name": "Sign",
+      "solid": true
+    },
+    {
+      "id": 26,
+      "name": "Stone wall",
+      "solid": true
+    },
+    {
+      "id": 29,
+      "name": "Chest",
+      "solid": true
+    },
+    {
+      "id": 32,
+      "name": "Lava",
+      "hazard": true
+    },
+    {
+      "id": 31,
+      "name": "Spikes",
+      "hazard": true
+    }
+  ],
+  "terrains": [
+    {
+      "id": "stone",
+      "name": "Cave floor",
+      "mode": "2x2",
+      "tiles": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+      "rules": {
+        "0": 1,
+        "1": 2,
+        "2": 3,
+        "3": 4,
+        "4": 5,
+        "5": 6,
+        "6": 7,
+        "7": 8,
+        "8": 9,
+        "9": 10,
+        "10": 11,
+        "11": 12,
+        "12": 13,
+        "13": 14,
+        "14": 15,
+        "15": 16
+      },
+      "default": 1
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "player",
+  "name": "Player",
+  "scope": "entity",
+  "description": "",
+  "blocks": [
+    {
+      "id": "jump",
+      "name": "Jump sound",
+      "trigger": {
+        "type": "key_pressed",
+        "key": "space"
+      },
+      "logic": "all",
+      "actions": [
+        {
+          "type": "play_sound",
+          "path": "assets/audio/jump.wav",
+          "volume": 0.25
+        }
+      ]
+    }
+  ]
+}

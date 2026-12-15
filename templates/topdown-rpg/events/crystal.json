@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "id": "crystal",
+  "name": "Crystal pickup",
+  "scope": "entity",
+  "description": "",
+  "blocks": [
+    {
+      "id": "collect",
+      "name": "Collect",
+      "trigger": {
+        "type": "collision_enter",
+        "other": "player"
+      },
+      "logic": "all",
+      "actions": [
+        {
+          "type": "destroy_entity"
+        },
+        {
+          "type": "set_variable",
+          "variable": "crystals",
+          "op": "add",
+          "value": {
+            "type": "number",
+            "number": 1
+          }
+        },
+        {
+          "type": "play_sound",
+          "path": "assets/audio/pickup.wav",
+          "volume": 0.6
+        },
+        {
+          "type": "show_dialogue",
+          "speaker": "Crystal",
+          "text": "A crystal hums in your hands.",
+          "seconds": 2.2
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "name": "All crystals",
+      "trigger": {
+        "type": "collision_enter",
+        "other": "player"
+      },
+      "logic": "all",
+      "actions": [
+        {
+          "type": "show_dialogue",
+          "speaker": "Elder Maren",
+          "text": "All three crystals! The cave gate is open. Head north-east.",
+          "seconds": 4
+        },
+        {
+          "type": "emit_signal",
+          "signal": "gate_open"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "compare_variable",
+          "variable": "crystals",
+          "op": "ge",
+          "value": {
+            "type": "number",
+            "number": 3
+          }
+        }
+      ]
+    }
+  ]
+}

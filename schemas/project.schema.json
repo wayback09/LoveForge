@@ -1,0 +1,485 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://loveforge.dev/schemas/project.schema.json",
+  "title": "LoveForge project.json",
+  "description": "Project manifest at the root of every LoveForge project. All paths are relative to the project root and use forward slashes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "name",
+    "slug",
+    "version",
+    "engine",
+    "display",
+    "tileSize",
+    "startScene"
+  ],
+  "properties": {
+    "format": {
+      "type": "integer",
+      "const": 1,
+      "description": "Project format version."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable project name."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "File- and URL-safe identifier used for export artifacts."
+    },
+    "version": {
+      "type": "string",
+      "description": "Game version, for example 1.0.0."
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "love",
+        "runtime"
+      ],
+      "properties": {
+        "love": {
+          "type": "string",
+          "const": "11.5",
+          "description": "Target L\u00d6VE version."
+        },
+        "runtime": {
+          "type": "string",
+          "const": "1.0",
+          "description": "Lua runtime generation expected by this format."
+        }
+      }
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "width",
+        "height",
+        "mode",
+        "background",
+        "resizable",
+        "fullscreen",
+        "vsync"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Window title."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 64,
+          "description": "Virtual resolution width in pixels."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 64,
+          "description": "Virtual resolution height in pixels."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "integer",
+            "stretch",
+            "pixel-perfect"
+          ],
+          "description": "How the virtual resolution scales to the window."
+        },
+        "background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Letterbox / clear color (#rrggbb)."
+        },
+        "resizable": {
+          "type": "boolean"
+        },
+        "fullscreen": {
+          "type": "boolean"
+        },
+        "vsync": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tileSize": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 128,
+      "description": "Default tile size in pixels for new scenes."
+    },
+    "startScene": {
+      "type": "string",
+      "pattern": "^scenes/[a-z0-9][a-z0-9-]*\\.json$",
+      "description": "Scene loaded when the game starts."
+    },
+    "input": {
+      "type": "object",
+      "description": "Action name to list of L\u00d6VE key constants. Missing actions fall back to the built-in defaults.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "variables": {
+      "type": "object",
+      "description": "Project-wide variables available to event sheets. Values may be numbers, strings, booleans or nested JSON.",
+      "additionalProperties": true
+    },
+    "entityTemplates": {
+      "type": "array",
+      "description": "Reusable entity prefabs. Scene entities reference these with their template field.",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "windows": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "loveZip": {
+              "type": "string",
+              "description": "Path to a L\u00d6VE 11.5 Windows .zip or unpacked folder containing love.exe."
+            },
+            "icon": {
+              "type": "string",
+              "description": "Optional .ico file embedded with rcedit."
+            },
+            "rcedit": {
+              "type": "string",
+              "description": "Optional path to rcedit.exe."
+            },
+            "output": {
+              "type": "string",
+              "description": "Optional export output directory."
+            }
+          }
+        },
+        "linux": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "loveBinary": {
+              "type": "string",
+              "description": "Path to a L\u00d6VE 11.5 Linux ELF binary."
+            },
+            "libsDir": {
+              "type": "string",
+              "description": "Optional folder of extra shared libraries for the bundle."
+            },
+            "appImageTool": {
+              "type": "string",
+              "description": "Optional appimagetool executable."
+            },
+            "icon": {
+              "type": "string",
+              "description": "Optional PNG icon for the AppImage."
+            },
+            "output": {
+              "type": "string"
+            }
+          }
+        },
+        "android": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "loveAndroidDir": {
+              "type": "string",
+              "description": "Path to a love-android source checkout."
+            },
+            "sdk": {
+              "type": "string",
+              "description": "Android SDK root."
+            },
+            "ndk": {
+              "type": "string",
+              "description": "Android NDK root."
+            },
+            "keystore": {
+              "type": "string",
+              "description": "Keystore path. Passwords are never stored here."
+            },
+            "alias": {
+              "type": "string",
+              "description": "Key alias inside the keystore."
+            },
+            "task": {
+              "type": "string",
+              "description": "Gradle task; defaults to assembleEmbedNoRecordRelease."
+            },
+            "package": {
+              "type": "string",
+              "description": "Android package name override."
+            },
+            "orientation": {
+              "type": "string",
+              "description": "Screen orientation override (landscape, portrait, sensorLandscape, sensorPortrait)."
+            },
+            "output": {
+              "type": "string"
+            },
+            "allowUnsigned": {
+              "type": "boolean",
+              "description": "Permit building an unsigned debug APK."
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Built-in movement and physics preset.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "",
+            "none",
+            "top_down_rpg",
+            "platformer"
+          ]
+        },
+        "eightWay": {
+          "type": "boolean",
+          "description": "top_down_rpg: allow diagonal movement."
+        },
+        "speed": {
+          "type": "number",
+          "description": "Maximum horizontal speed in pixels per second."
+        },
+        "accel": {
+          "type": "number",
+          "description": "Acceleration in pixels per second squared (0 = instant)."
+        },
+        "friction": {
+          "type": "number",
+          "description": "Deceleration when no input is held."
+        },
+        "gravity": {
+          "type": "number",
+          "description": "platformer: downward acceleration in pixels per second squared."
+        },
+        "jumpSpeed": {
+          "type": "number",
+          "description": "platformer: upward impulse applied on jump."
+        },
+        "coyoteTime": {
+          "type": "number",
+          "description": "platformer: seconds after leaving a ledge when jumping still works."
+        },
+        "jumpBuffer": {
+          "type": "number",
+          "description": "platformer: seconds a jump press is remembered before landing."
+        },
+        "maxFall": {
+          "type": "number",
+          "description": "platformer: terminal fall speed."
+        },
+        "gravityScale": {
+          "type": "number",
+          "description": "Multiplier applied to gravity."
+        }
+      }
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frames",
+        "fps",
+        "loop"
+      ],
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "1-based frame indices into the spritesheet, row-major."
+        },
+        "fps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "loop": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sprite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image",
+        "frameWidth",
+        "frameHeight"
+      ],
+      "properties": {
+        "image": {
+          "type": "string",
+          "description": "Project-relative spritesheet path."
+        },
+        "frameWidth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frameHeight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "default": {
+          "type": "string",
+          "description": "Animation played first."
+        },
+        "animations": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/animation"
+          }
+        },
+        "offsetX": {
+          "type": "number",
+          "description": "Draw offset in pixels."
+        },
+        "offsetY": {
+          "type": "number"
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string",
+          "description": "Template ID this entity inherits unspecified fields from."
+        },
+        "kind": {
+          "type": "string",
+          "description": "Free-form category, for example player, npc, enemy, prop."
+        },
+        "x": {
+          "type": "number",
+          "description": "Left edge in scene pixels."
+        },
+        "y": {
+          "type": "number",
+          "description": "Top edge in scene pixels."
+        },
+        "w": {
+          "type": "number",
+          "description": "Collision box width in pixels (0 inherits from template/sprite)."
+        },
+        "h": {
+          "type": "number",
+          "description": "Collision box height in pixels (0 inherits from template/sprite)."
+        },
+        "rotation": {
+          "type": "number",
+          "description": "Degrees clockwise."
+        },
+        "facing": {
+          "type": "string",
+          "description": "Initial facing direction."
+        },
+        "preset": {
+          "$ref": "#/$defs/preset"
+        },
+        "sprite": {
+          "$ref": "#/$defs/sprite"
+        },
+        "properties": {
+          "type": "object",
+          "description": "Custom per-entity variables readable from event sheets.",
+          "additionalProperties": true
+        },
+        "events": {
+          "type": "array",
+          "description": "IDs of entity-scope event sheets attached to this entity.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "description": "Tags used by conditions and actions to address groups of entities.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "behaviors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/behavior"
+          }
+        }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Attachable built-in component (GDevelop-style behavior). Runs every tick after the movement preset, in list order.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "patrol",
+            "bob",
+            "spin",
+            "draggable",
+            "health_regen"
+          ],
+          "description": "patrol: walk back and forth around spawn (speed px/s, distance px). bob: sine offset around spawn (amount px, period s). spin: rotate at speed degrees/s. draggable: follow the pointer while held. health_regen: regain properties.health at speed hp/s up to properties.maxHealth."
+        },
+        "speed": {
+          "type": "number"
+        },
+        "distance": {
+          "type": "number"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "period": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

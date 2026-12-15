@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "gate",
+  "name": "Gate signal",
+  "scope": "global",
+  "description": "",
+  "blocks": [
+    {
+      "id": "open",
+      "name": "Gate opens",
+      "trigger": {
+        "type": "signal",
+        "signal": "gate_open"
+      },
+      "logic": "all",
+      "actions": [
+        {
+          "type": "set_variable",
+          "variable": "gate_open",
+          "op": "set",
+          "value": {
+            "type": "bool",
+            "bool": true
+          }
+        }
+      ]
+    }
+  ]
+}

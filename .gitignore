@@ -1,0 +1,10 @@
+loveforge
+loveforge.exe
+dist/
+*.love
+*.tar.gz
+*.AppImage
+.DS_Store
+*.log
+/tmp/
+.cache/

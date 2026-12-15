@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "slime",
+  "name": "Slime greeting",
+  "scope": "entity",
+  "description": "",
+  "blocks": [
+    {
+      "id": "bump",
+      "name": "Boing",
+      "trigger": {
+        "type": "collision_enter",
+        "other": "player"
+      },
+      "logic": "all",
+      "actions": [
+        {
+          "type": "show_dialogue",
+          "speaker": "Moss Slime",
+          "text": "Boing! The slime bounces out of your way.",
+          "seconds": 2
+        },
+        {
+          "type": "play_sound",
+          "path": "assets/audio/hurt.wav",
+          "volume": 0.25
+        }
+      ]
+    }
+  ]
+}

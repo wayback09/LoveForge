@@ -1,0 +1,238 @@
+{
+  "format": 1,
+  "name": "Emberhold",
+  "slug": "emberhold",
+  "version": "1.0.0",
+  "engine": {
+    "love": "11.5",
+    "runtime": "1.0"
+  },
+  "display": {
+    "title": "Emberhold",
+    "width": 480,
+    "height": 270,
+    "mode": "integer",
+    "background": "#141625",
+    "resizable": true,
+    "fullscreen": false,
+    "vsync": true
+  },
+  "tileSize": 16,
+  "startScene": "scenes/village.json",
+  "input": {
+    "left": [
+      "a",
+      "left"
+    ],
+    "right": [
+      "d",
+      "right"
+    ],
+    "up": [
+      "w",
+      "up"
+    ],
+    "down": [
+      "s",
+      "down"
+    ],
+    "jump": [
+      "space",
+      "z"
+    ],
+    "action": [
+      "e",
+      "return"
+    ]
+  },
+  "variables": {
+    "crystals": 0,
+    "gate_open": false
+  },
+  "entityTemplates": [
+    {
+      "id": "hero",
+      "name": "Hero",
+      "kind": "player",
+      "w": 16,
+      "h": 16,
+      "sprite": {
+        "image": "assets/sprites/hero.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "default": "idle_down",
+        "offsetX": 0,
+        "offsetY": 0,
+        "animations": {
+          "idle_down": {
+            "frames": [1],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_down": {
+            "frames": [2, 3, 4],
+            "fps": 8,
+            "loop": true
+          },
+          "idle_left": {
+            "frames": [5],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_left": {
+            "frames": [6, 7, 8],
+            "fps": 8,
+            "loop": true
+          },
+          "idle_right": {
+            "frames": [9],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_right": {
+            "frames": [10, 11],
+            "fps": 8,
+            "loop": true
+          },
+          "idle_up": {
+            "frames": [13],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_up": {
+            "frames": [14, 15, 16],
+            "fps": 8,
+            "loop": true
+          }
+        }
+      },
+      "preset": {
+        "type": "top_down_rpg",
+        "eightWay": true,
+        "speed": 84,
+        "accel": 900,
+        "friction": 1100
+      },
+      "tags": [
+        "player"
+      ]
+    },
+    {
+      "id": "npc",
+      "name": "Elder",
+      "kind": "npc",
+      "w": 16,
+      "h": 16,
+      "sprite": {
+        "image": "assets/sprites/elder.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "default": "idle_down",
+        "offsetX": 0,
+        "offsetY": 0,
+        "animations": {
+          "idle_down": {
+            "frames": [1],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_down": {
+            "frames": [2, 3, 4],
+            "fps": 8,
+            "loop": true
+          },
+          "idle_left": {
+            "frames": [5],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_left": {
+            "frames": [6, 7, 8],
+            "fps": 8,
+            "loop": true
+          },
+          "idle_right": {
+            "frames": [9],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_right": {
+            "frames": [10, 11],
+            "fps": 8,
+            "loop": true
+          },
+          "idle_up": {
+            "frames": [13],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_up": {
+            "frames": [14, 15, 16],
+            "fps": 8,
+            "loop": true
+          }
+        }
+      },
+      "preset": {
+        "type": "none"
+      },
+      "tags": [
+        "npc"
+      ]
+    },
+    {
+      "id": "slime",
+      "name": "Moss Slime",
+      "kind": "enemy",
+      "w": 12,
+      "h": 12,
+      "sprite": {
+        "image": "assets/sprites/slime.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "default": "idle",
+        "animations": {
+          "idle": {
+            "frames": [1, 2],
+            "fps": 3,
+            "loop": true
+          }
+        }
+      },
+      "preset": {
+        "type": "none"
+      },
+      "tags": [
+        "enemy"
+      ]
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal",
+      "kind": "item",
+      "w": 14,
+      "h": 14,
+      "sprite": {
+        "image": "assets/sprites/crystal.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "default": "idle",
+        "animations": {
+          "idle": {
+            "frames": [1],
+            "fps": 1,
+            "loop": true
+          }
+        }
+      },
+      "preset": {
+        "type": "none"
+      },
+      "tags": [
+        "crystal",
+        "item"
+      ]
+    }
+  ],
+  "export": {}
+}

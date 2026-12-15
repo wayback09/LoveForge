@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://loveforge.dev/schemas/tileset.schema.json",
+  "title": "LoveForge tileset",
+  "description": "A tileset stored at tilesets/<id>.json. The image is a uniform grid of tiles; per-tile collision flags and autotile terrains live alongside it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "id", "name", "image", "tileWidth", "tileHeight", "columns", "tileCount"],
+  "properties": {
+    "format": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "description": "Tileset ID; matches the file name." },
+    "name": { "type": "string", "minLength": 1 },
+    "image": { "type": "string", "description": "Project-relative PNG path." },
+    "tileWidth": { "type": "integer", "minimum": 4, "maximum": 128 },
+    "tileHeight": { "type": "integer", "minimum": 4, "maximum": 128 },
+    "columns": { "type": "integer", "minimum": 1, "description": "Tiles per row in the image." },
+    "tileCount": { "type": "integer", "minimum": 1, "description": "Number of usable tiles; tile IDs are 1-based and row-major." },
+    "margin": { "type": "integer", "minimum": 0, "description": "Pixels before the first tile on each edge (default 0)." },
+    "spacing": { "type": "integer", "minimum": 0, "description": "Pixels between tiles (default 0)." },
+    "tiles": {
+      "type": "array",
+      "description": "Optional metadata for individual tiles. Omitted tiles have no flags.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 100000 },
+          "name": { "type": "string" },
+          "solid": { "type": "boolean", "description": "Blocks all movement when used by the auto-collision generator or collision brush." },
+          "oneWay": { "type": "boolean", "description": "Solid only when approached from above." },
+          "hazard": { "type": "boolean", "description": "Damages or resets entities on contact (emits hazard overlap)." },
+          "trigger": { "type": "boolean", "description": "Reserved trigger cell flag." }
+        }
+      }
+    },
+    "terrains": {
+      "type": "array",
+      "description": "Autotile rule sets used by the editor's autotile brush.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "mode", "tiles"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$" },
+          "name": { "type": "string" },
+          "mode": { "type": "string", "enum": ["2x2", "3x3"], "description": "2x2 uses a four-neighbour mask (N=1, E=2, S=4, W=8). 3x3 uses an eight-neighbour mask (N=1, NE=2, E=4, SE=8, S=16, SW=32, W=64, NW=128)." },
+          "tiles": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 }, "description": "Tiles that count as part of this terrain when computing masks." },
+          "rules": {
+            "type": "object",
+            "description": "Mask (decimal string) to 1-based tile ID. Missing masks fall back to default, then tiles[0].",
+            "additionalProperties": { "type": "integer", "minimum": 1 }
+          },
+          "default": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

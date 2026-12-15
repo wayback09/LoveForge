@@ -1,0 +1,218 @@
+{
+  "format": 1,
+  "name": "Sunrise Ridge",
+  "slug": "sunrise-ridge",
+  "version": "1.0.0",
+  "engine": {
+    "love": "11.5",
+    "runtime": "1.0"
+  },
+  "display": {
+    "title": "Sunrise Ridge",
+    "width": 480,
+    "height": 270,
+    "mode": "integer",
+    "background": "#141625",
+    "resizable": true,
+    "fullscreen": false,
+    "vsync": true
+  },
+  "tileSize": 16,
+  "startScene": "scenes/level1.json",
+  "input": {
+    "left": [
+      "a",
+      "left"
+    ],
+    "right": [
+      "d",
+      "right"
+    ],
+    "up": [
+      "w",
+      "up"
+    ],
+    "down": [
+      "s",
+      "down"
+    ],
+    "jump": [
+      "space",
+      "z"
+    ],
+    "action": [
+      "e",
+      "return"
+    ]
+  },
+  "variables": {
+    "coins": 0,
+    "finished": false
+  },
+  "entityTemplates": [
+    {
+      "id": "runner",
+      "name": "Runner",
+      "kind": "player",
+      "w": 12,
+      "h": 15,
+      "sprite": {
+        "image": "assets/sprites/runner.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "default": "idle_right",
+        "animations": {
+          "idle_right": {
+            "frames": [9],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_right": {
+            "frames": [10, 11, 12],
+            "fps": 10,
+            "loop": true
+          },
+          "idle_left": {
+            "frames": [5],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_left": {
+            "frames": [6, 7, 8],
+            "fps": 10,
+            "loop": true
+          },
+          "jump_right": {
+            "frames": [9],
+            "fps": 1,
+            "loop": true
+          },
+          "jump_left": {
+            "frames": [5],
+            "fps": 1,
+            "loop": true
+          },
+          "fall_right": {
+            "frames": [2],
+            "fps": 1,
+            "loop": true
+          },
+          "fall_left": {
+            "frames": [6],
+            "fps": 1,
+            "loop": true
+          },
+          "idle_down": {
+            "frames": [1],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_down": {
+            "frames": [2, 3, 4],
+            "fps": 10,
+            "loop": true
+          },
+          "jump_down": {
+            "frames": [1],
+            "fps": 1,
+            "loop": true
+          },
+          "fall_down": {
+            "frames": [2],
+            "fps": 1,
+            "loop": true
+          },
+          "idle_up": {
+            "frames": [13],
+            "fps": 1,
+            "loop": true
+          },
+          "walk_up": {
+            "frames": [14, 15, 16],
+            "fps": 10,
+            "loop": true
+          },
+          "jump_up": {
+            "frames": [13],
+            "fps": 1,
+            "loop": true
+          },
+          "fall_up": {
+            "frames": [14],
+            "fps": 1,
+            "loop": true
+          }
+        }
+      },
+      "preset": {
+        "type": "platformer",
+        "speed": 122,
+        "accel": 1300,
+        "friction": 1800,
+        "gravity": 1400,
+        "jumpSpeed": 348,
+        "coyoteTime": 0.1,
+        "jumpBuffer": 0.12,
+        "maxFall": 640,
+        "gravityScale": 1
+      },
+      "tags": [
+        "player"
+      ]
+    },
+    {
+      "id": "coin",
+      "name": "Coin",
+      "kind": "item",
+      "w": 16,
+      "h": 16,
+      "sprite": {
+        "image": "assets/sprites/coin.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "default": "spin",
+        "animations": {
+          "spin": {
+            "frames": [1, 2, 3, 4],
+            "fps": 10,
+            "loop": true
+          }
+        }
+      },
+      "preset": {
+        "type": "none"
+      },
+      "tags": [
+        "coin",
+        "item"
+      ]
+    },
+    {
+      "id": "slime",
+      "name": "Slime",
+      "kind": "enemy",
+      "w": 14,
+      "h": 14,
+      "sprite": {
+        "image": "assets/sprites/slime.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "default": "idle",
+        "animations": {
+          "idle": {
+            "frames": [1, 2],
+            "fps": 3,
+            "loop": true
+          }
+        }
+      },
+      "preset": {
+        "type": "none"
+      },
+      "tags": [
+        "enemy"
+      ]
+    }
+  ],
+  "export": {}
+}
