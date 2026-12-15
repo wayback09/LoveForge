@@ -1,6 +1,6 @@
 # LoveForge
 
-A production-ready, open-source 2D visual game maker for [LÖVE 11.5](https://love2d.org/).
+A work-in-progress, open-source 2D visual game maker for [LÖVE 11.5](https://love2d.org/).
 LoveForge pairs a single-binary Go desktop editor (MyGo / GTK3, no Electron)
 with a decoupled Lua runtime that ships inside every project it creates.
 

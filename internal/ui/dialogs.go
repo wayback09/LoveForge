@@ -184,6 +184,94 @@ func (a *App) dialogs(c *ui.Context) {
 			})
 		})
 	}
+	if a.dlgSettings {
+		ui.Modal(c, &a.dlgSettings, func() {
+			t := c.Theme()
+			f := &a.settingsForm
+			ui.Column(c).Width(520).Padding(20).Gap(8).Background(t.Surface).Radius(10).Border(1, t.Border).Children(func() {
+				ui.Text(c, "App settings").Bold().FontSize(20)
+				ui.Text(c, "Stored in ~/.config/loveforge/settings.json — applies to every project on this machine.").FontSize(12).TextColor(t.TextMuted).Wrap()
+				textField(c, "LÖVE executable (blank = LOVE env / PATH)", &f.LovePath, func() {})
+				if ui.Button(c, "Browse for love…").Clicked() {
+					a.pickFile(&f.LovePath, "Choose love executable")
+				}
+				tool := f.DefaultTool
+				if ui.Select(c, &tool, []string{"select", "brush", "bucket", "rect", "eraser", "pick", "stamp", "trigger"}).Label("Default tool").Changed() {
+					f.DefaultTool = tool
+				}
+				ui.Toggle(c, &f.ShowGrid, "Show grid at launch")
+				ui.Toggle(c, &f.Snap, "Snap to grid at launch")
+				ui.Toggle(c, &f.AutoCompile, "Compile event sheets on save")
+				ui.Toggle(c, &f.ConfirmDelete, "Confirm before deleting")
+				ui.Text(c, "Play and Export always compile, even with auto-compile off.").FontSize(11).TextColor(t.TextMuted).Wrap()
+				acc := f.Accent
+				if ui.Select(c, &acc, accentNames).Label("Accent color").Changed() {
+					f.Accent = acc
+				}
+				w := float64(f.WindowW)
+				h := float64(f.WindowH)
+				if w <= 0 {
+					w = 1280
+				}
+				if h <= 0 {
+					h = 820
+				}
+				ui.Row(c).Gap(8).Children(func() {
+					if ui.NumberInput(c, &w, 900, 3840, 10).Label("Window width").Grow(1).Changed() {
+						f.WindowW = int(w)
+					}
+					if ui.NumberInput(c, &h, 560, 2160, 10).Label("Window height").Grow(1).Changed() {
+						f.WindowH = int(h)
+					}
+					f.WindowW, f.WindowH = int(w), int(h)
+				})
+				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+					ui.Text(c, fmt.Sprintf("Recent projects: %d", len(f.RecentProjects))).FontSize(12)
+					if ui.Button(c, "Clear").Clicked() {
+						f.RecentProjects = nil
+					}
+				})
+				ui.Row(c).Gap(8).Children(func() {
+					ui.Spacer(c)
+					if ui.Button(c, "Cancel").Clicked() {
+						a.dlgSettings = false
+					}
+					if ui.PrimaryButton(c, "Save settings").Clicked() {
+						a.settings = *f
+						a.themeCacheName = ""
+						a.applySettings()
+						a.saveSettings()
+						a.dlgSettings = false
+						a.logf("Settings saved")
+					}
+				})
+			})
+		})
+	}
+	if a.dlgConfirm {
+		ui.Modal(c, &a.dlgConfirm, func() {
+			t := c.Theme()
+			ui.Column(c).Width(420).Padding(20).Gap(10).Background(t.Surface).Radius(10).Border(1, t.Border).Children(func() {
+				ui.Text(c, "Are you sure?").Bold().FontSize(18)
+				ui.Text(c, a.confirmMsg).FontSize(12).TextColor(t.TextMuted).Wrap()
+				ui.Row(c).Gap(8).Children(func() {
+					ui.Spacer(c)
+					if ui.Button(c, "Cancel").Clicked() {
+						a.dlgConfirm = false
+						a.confirmFn = nil
+					}
+					if ui.PrimaryButton(c, "Delete").Clicked() {
+						fn := a.confirmFn
+						a.dlgConfirm = false
+						a.confirmFn = nil
+						if fn != nil {
+							fn()
+						}
+					}
+				})
+			})
+		})
+	}
 }
 func (a *App) createScene() {
 	if a.proj == nil {

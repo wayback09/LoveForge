@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -15,6 +16,7 @@ import (
 )
 
 func (a *App) view(c *ui.Context) {
+	c.SetTheme(a.accentTheme())
 	t := c.Theme()
 	a.shortcuts(c)
 	ui.Column(c).Fill().Background(t.Background).Gap(0).Children(func() {
@@ -95,6 +97,12 @@ func (a *App) header(c *ui.Context) {
 			if ui.Button(c, "Open Project").Clicked() {
 				a.pickOpenProject()
 			}
+		}
+		if ui.Button(c, "☰").Label("App settings").Clicked() {
+			a.openDialogSoon(func() {
+				a.settingsForm = a.settings
+				a.dlgSettings = true
+			})
 		}
 		ui.Toggle(c, &a.showDebugger, "Dbg").Label("Debugger")
 		ui.Toggle(c, &a.showConsole, "Console")
@@ -559,6 +567,22 @@ func (a *App) welcome(c *ui.Context) {
 				ui.Text(c, "LÖVE not found - install 11.5 and put love on PATH.").FontSize(11).TextColor(ui.RGB(238, 202, 92))
 			}
 			ui.Box(c).Height(4)
+			if len(a.settings.RecentProjects) > 0 {
+				ui.Text(c, "Recent projects").Bold().FontSize(12)
+				for _, root := range a.settings.RecentProjects {
+					r := root
+					name := r
+					if _, err := os.Stat(filepath.Join(r, "project.json")); err == nil {
+						if p, err := project.Load(r); err == nil {
+							name = p.Name
+						}
+					}
+					if ui.Button(c, name).Label(r).FillWidth().AlignItems(ui.Start).Clicked() {
+						a.openProject(r)
+					}
+				}
+				ui.Box(c).Height(4)
+			}
 			ui.Text(c, "Templates").Bold().FontSize(12)
 			for _, id := range templates.Names() {
 				ui.Text(c, "• "+templates.DisplayName(id)).FontSize(12)
@@ -605,6 +629,10 @@ func (a *App) pickOpenProject() {
 }
 
 func (a *App) deleteSelected() {
+	a.requestDelete("Delete the selected item(s)? This is undoable after saving is not required — undo (Ctrl+Z) works until you save and restart.", a.deleteSelectedNow)
+}
+
+func (a *App) deleteSelectedNow() {
 	if a.scene == nil {
 		return
 	}

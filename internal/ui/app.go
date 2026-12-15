@@ -112,8 +112,17 @@ type App struct {
 	block      int
 	sheetDirty bool
 
+	settings       appSettings
+	settingsForm   appSettings
+	themeCache     *ui.Theme
+	themeCacheName string
+	confirmMsg     string
+	confirmFn      func()
+
 	// Dialog models.
 	dlgNew      bool
+	dlgSettings bool
+	dlgConfirm  bool
 	dlgProject  bool
 	dlgExport   bool
 	dlgScene    bool
@@ -182,7 +191,9 @@ type SceneForm struct {
 
 // Run is the editor entry point installed into the CLI.
 func Run() error {
+	loaded := loadSettingsFrom(settingsPath())
 	a := &App{
+		settings:           loaded,
 		console:            console.New(4000),
 		undo:               undo.New(),
 		tool:               ToolBrush,
@@ -207,29 +218,51 @@ func Run() error {
 		}
 	}
 	a.newDir = ""
+	a.tool = Tool(loaded.DefaultTool)
+	a.showGrid = loaded.ShowGrid
+	a.snap = loaded.Snap
 	a.console.Add(console.System, "LoveForge 1.0.0 - LÖVE 11.5 editor")
-	if love, err := runner.FindLove(); err == nil {
-		a.love = love
-		if v, err := runner.Version(love); err == nil {
-			a.console.Printf("LÖVE: %s (%s)", love, v)
+	a.console.Printf("settings: accent=%s tool=%s love=%q", loaded.Accent, loaded.DefaultTool, loaded.LovePath)
+	if loaded.LovePath != "" {
+		if st, err := os.Stat(loaded.LovePath); err == nil && !st.IsDir() {
+			a.love = loaded.LovePath
+			a.console.Printf("LÖVE: %s (settings)", a.love)
 		}
-	} else {
-		a.console.Add(console.Warn, err.Error())
+	}
+	if a.love == "" {
+		if love, err := runner.FindLove(); err == nil {
+			a.love = love
+			if v, err := runner.Version(love); err == nil {
+				a.console.Printf("LÖVE: %s (%s)", love, v)
+			}
+		} else {
+			a.console.Add(console.Warn, err.Error())
+		}
 	}
 	a.runner = runner.New(a.console)
 
 	mygo.App.SetName("LoveForge")
 	mygo.App.SetVersion("1.0.0")
 	mygo.App.WhenReady(func() {
+		winW, winH, winX, winY := 1280, 820, 0, 0
+		if loaded.WindowW > 0 && loaded.WindowH > 0 {
+			winW, winH, winX, winY = loaded.WindowW, loaded.WindowH, loaded.WindowX, loaded.WindowY
+		}
 		a.win = mygo.NewWindow(mygo.WindowOptions{
 			Title:     "LoveForge",
-			Width:     1280,
-			Height:    820,
+			Width:     winW,
+			Height:    winH,
+			X:         winX,
+			Y:         winY,
 			MinWidth:  900,
 			MinHeight: 560,
 			Content:   ui.View(a.view),
 		})
 		a.win.OnClose(func(*mygo.CloseEvent) {
+			b := a.win.Bounds()
+			a.settings.WindowX, a.settings.WindowY = b.X, b.Y
+			a.settings.WindowW, a.settings.WindowH = b.Width, b.Height
+			a.saveSettings()
 			a.stop()
 			a.stopWatcher()
 		})
@@ -306,6 +339,7 @@ func (a *App) openProject(root string) {
 		return
 	}
 	a.stopWatcher()
+	a.addRecent(root)
 	a.proj = p
 	a.images = newImageCache(root)
 	a.tilesets = map[string]*project.Tileset{}
@@ -546,8 +580,10 @@ func (a *App) saveAll() error {
 	if err := a.proj.SaveProject(); err != nil {
 		return fmt.Errorf("save project: %w", err)
 	}
-	if _, err := compiler.CompileProject(a.proj); err != nil {
-		return fmt.Errorf("compile events: %w", err)
+	if a.settings.AutoCompile {
+		if _, err := compiler.CompileProject(a.proj); err != nil {
+			return fmt.Errorf("compile events: %w", err)
+		}
 	}
 	a.dirty = false
 	a.sheetDirty = false
@@ -576,6 +612,12 @@ func (a *App) play() {
 		a.errorf("%v", err)
 		return
 	}
+	if !a.settings.AutoCompile {
+		if _, err := compiler.CompileProject(a.proj); err != nil {
+			a.errorf("compile events: %v", err)
+			return
+		}
+	}
 	if a.runner.Running() {
 		_ = a.runner.Notify(runner.ReloadRestart)
 		return
@@ -597,6 +639,12 @@ func (a *App) playScene() {
 	if err := a.saveAll(); err != nil {
 		a.errorf("%v", err)
 		return
+	}
+	if !a.settings.AutoCompile {
+		if _, err := compiler.CompileProject(a.proj); err != nil {
+			a.errorf("compile events: %v", err)
+			return
+		}
 	}
 	if a.runner.Running() {
 		a.stop()

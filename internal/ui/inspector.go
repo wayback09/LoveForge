@@ -571,6 +571,14 @@ func (a *App) addLayer(kind string) {
 }
 
 func (a *App) deleteLayer() {
+	name := ""
+	if l := a.currentLayer(); l != nil {
+		name = l.Name
+	}
+	a.requestDelete("Delete layer "+name+"? Its tiles will be lost (undoable until the editor restarts).", a.deleteLayerNow)
+}
+
+func (a *App) deleteLayerNow() {
 	if a.scene == nil || len(a.scene.Layers) <= 1 {
 		return
 	}
@@ -660,6 +668,14 @@ func (a *App) duplicateScene() {
 }
 
 func (a *App) deleteScene() {
+	name := ""
+	if a.scene != nil {
+		name = a.scene.Name
+	}
+	a.requestDelete("Delete scene "+name+" and its scene file?", a.deleteSceneNow)
+}
+
+func (a *App) deleteSceneNow() {
 	if a.scene == nil || a.scenePath == "" {
 		return
 	}
