@@ -833,7 +833,14 @@ func fuse(base, lovePath, out string, mode fs.FileMode) error {
 		os.Remove(tmp)
 		return err
 	}
-	return os.Rename(tmp, out)
+	if err := os.Rename(tmp, out); err != nil {
+		// Windows cannot replace an existing file with Rename.
+		_ = os.Remove(out)
+		if err2 := os.Rename(tmp, out); err2 != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func zipDirectory(dir, out string) error {

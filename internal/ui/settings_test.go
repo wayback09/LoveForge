@@ -36,19 +36,21 @@ func TestSettingsRoundtripAndDefaults(t *testing.T) {
 func TestAddRecentDedupesAndCaps(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	a := &App{console: console.New(16), settings: defaultSettings()}
+	base := t.TempDir()
+	proj := func(n string) string { return filepath.Join(base, n) }
 	for i := 0; i < 10; i++ {
-		a.addRecent(fmt.Sprintf("/tmp/proj-%d", i))
+		a.addRecent(proj(fmt.Sprintf("proj-%d", i)))
 	}
 	if len(a.settings.RecentProjects) != 8 {
 		t.Fatalf("recents len = %d, want 8", len(a.settings.RecentProjects))
 	}
-	if a.settings.RecentProjects[0] != "/tmp/proj-9" {
+	if a.settings.RecentProjects[0] != proj("proj-9") {
 		t.Fatalf("recents[0] = %q, want newest first", a.settings.RecentProjects[0])
 	}
-	a.addRecent("/tmp/proj-9")
+	a.addRecent(proj("proj-9"))
 	count := 0
 	for _, r := range a.settings.RecentProjects {
-		if r == "/tmp/proj-9" {
+		if r == proj("proj-9") {
 			count++
 		}
 	}
@@ -57,7 +59,7 @@ func TestAddRecentDedupesAndCaps(t *testing.T) {
 	}
 	// Persisted.
 	got := loadSettingsFrom(settingsPath())
-	if len(got.RecentProjects) != 8 || got.RecentProjects[0] != "/tmp/proj-9" {
+	if len(got.RecentProjects) != 8 || got.RecentProjects[0] != proj("proj-9") {
 		t.Fatalf("persisted recents mismatch: %v", got.RecentProjects)
 	}
 }

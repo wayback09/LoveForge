@@ -153,3 +153,7 @@ Notes:
 3. Passwords/secrets never go in project files (Android signing env vars
    only — see `docs/exporting.md`).
 4. `dist/`, `.loveforge/`, `loveforge-state/` are tool-owned; leave them.
+
+For CI and agents, prefer the headless `loveforge-cli` binary
+(`go build ./cmd/loveforge-cli`): it has no GUI dependencies, needs no
+display, and cross-compiles to any OS with `CGO_ENABLED=0`.

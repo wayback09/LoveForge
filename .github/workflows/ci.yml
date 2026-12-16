@@ -28,3 +28,39 @@ jobs:
           ./loveforge validate templates/platformer
           ./loveforge compile templates/topdown-rpg
           ./loveforge compile templates/platformer
+
+  cross:
+    # MyGo v0.11.1 is pure Go (purego dlopen, no cgo), so the editor and
+    # the headless CLI cross-compile for every desktop from Ubuntu.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build headless CLI for all desktops
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          for os in windows darwin linux; do
+            GOOS=$os GOARCH=amd64 go build -trimpath -o loveforge-cli-$os-amd64 ./cmd/loveforge-cli
+          done
+          GOOS=darwin GOARCH=arm64 go build -trimpath -o loveforge-cli-darwin-arm64 ./cmd/loveforge-cli
+      - name: Build editor for Windows
+        env:
+          CGO_ENABLED: "0"
+        run: GOOS=windows GOARCH=amd64 go build -trimpath -o loveforge-windows-amd64.exe ./cmd/loveforge
+      - name: Build editor for macOS (arm64)
+        env:
+          CGO_ENABLED: "0"
+        run: GOOS=darwin GOARCH=arm64 go build -trimpath -o loveforge-darwin-arm64 ./cmd/loveforge
+      - name: Smoke-test headless CLI
+        run: ./loveforge-cli-linux-amd64 validate templates/topdown-rpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-builds
+          path: |
+            loveforge-cli-*
+            loveforge-windows-amd64.exe
+            loveforge-darwin-arm64
+          retention-days: 14

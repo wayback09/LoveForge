@@ -190,7 +190,7 @@ func (a *App) dialogs(c *ui.Context) {
 			f := &a.settingsForm
 			ui.Column(c).Width(520).Padding(20).Gap(8).Background(t.Surface).Radius(10).Border(1, t.Border).Children(func() {
 				ui.Text(c, "App settings").Bold().FontSize(20)
-				ui.Text(c, "Stored in ~/.config/loveforge/settings.json — applies to every project on this machine.").FontSize(12).TextColor(t.TextMuted).Wrap()
+				ui.Text(c, fmt.Sprintf("Stored in %s — applies to every project on this machine.", settingsPath())).FontSize(12).TextColor(t.TextMuted).Wrap()
 				textField(c, "LÖVE executable (blank = LOVE env / PATH)", &f.LovePath, func() {})
 				if ui.Button(c, "Browse for love…").Clicked() {
 					a.pickFile(&f.LovePath, "Choose love executable")
