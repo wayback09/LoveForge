@@ -1,8 +1,13 @@
 # LoveForge
 
 A work-in-progress, open-source 2D visual game maker for [LÖVE 11.5](https://love2d.org/).
-LoveForge pairs a single-binary Go desktop editor (MyGo / GTK3, no Electron)
+LoveForge pairs a single-binary Go desktop editor (MyGo native UI, no Electron)
 with a decoupled Lua runtime that ships inside every project it creates.
+
+**Shipping Linux first.** Linux is the primary, fully supported platform for
+the editor; Windows and macOS builds already cross-compile in CI (pure-Go
+MyGo, no cgo) and are in early testing. See
+[Platform support](#platform-support) below.
 
 ## Features
 
@@ -50,6 +55,21 @@ cd my-game && ../loveforge .
 Run `loveforge doctor` to check your local toolchain (Go, LÖVE 11.5,
 display server, Java/Android SDK).
 
+## Platform support
+
+| Platform | Editor | Status |
+|---|---|---|
+| **Linux** | Full GUI editor | **Primary target — shipping first.** Daily-tested; GTK3 runtime libraries are the only native dependency. |
+| Windows | GUI editor cross-builds in CI | Early/testing: builds and runs the same codebase; not yet the lead platform. |
+| macOS | GUI editor cross-builds in CI (arm64) | Early/testing: unsigned builds for now (signing/notarization is future work). |
+| Any (headless) | `loveforge-cli` | Supported everywhere: `new`, `validate`, `compile`, `inspect`, `apply`, `export`, `play` with no display required. |
+
+The editor is a single pure-Go binary via [MyGo](https://mygo.egoist.dev):
+`CGO_ENABLED=0 GOOS=windows|darwin|linux go build ./cmd/loveforge` works from
+any OS — no GTK dev headers, MinGW, or Homebrew packages needed to build
+(see `docs/building.md`). Games exported from any host: `.love` everywhere,
+Windows fused `.exe`, Linux executable/tarball/AppImage, and Android APK.
+
 ## Project layout
 
 A LoveForge project is itself a valid LÖVE game:
@@ -78,7 +98,8 @@ headless interface — `loveforge inspect` (JSON state) and
 
 - Go 1.27+ to build the editor.
 - LÖVE 11.5 on `PATH` (or set `LOVE=/path/to/love`) to playtest/export.
-- Linux: GTK3 development headers (`libgtk-3-dev`) for the MyGo UI.
+- Linux editor runtime: GTK3 libraries only (`libgtk-3-0` on Debian/Ubuntu).
+  Building needs no native dev packages — MyGo is pure Go (`CGO_ENABLED=0`).
 - Android export (optional): JDK, Android SDK/NDK, and a `love-android`
   checkout. Signing passwords come from the environment — never from
   `project.json` (see `docs/exporting.md`).
