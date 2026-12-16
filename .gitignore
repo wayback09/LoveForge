@@ -1,5 +1,5 @@
-loveforge
-loveforge.exe
+/loveforge
+/loveforge.exe
 dist/
 *.love
 *.tar.gz
