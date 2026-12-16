@@ -173,7 +173,10 @@ function Entity:applyBehaviors(dt)
       if self.x > self.spawnX + dist then st.dir = -1
       elseif self.x < self.spawnX - dist then st.dir = 1 end
       self.facing = st.dir > 0 and "right" or "left"
-      self:moveBy(st.dir * speed * dt, 0)
+      local hitX = self:moveBy(st.dir * speed * dt, 0)
+      -- Reverse at walls/ledges too, not only at the patrol range ends,
+      -- otherwise an enemy pressed against a step would grind in place.
+      if hitX then st.dir = -st.dir end
       local n = animation.current(self, "walk", self.facing)
       if n then animation.set(self, n) end
     elseif kind == "bob" then
