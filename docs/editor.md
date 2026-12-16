@@ -26,6 +26,10 @@ Run `loveforge` (welcome screen) or `loveforge <project-dir>`.
 - **Console** (bottom, toggle in header) — editor log and streamed LÖVE
   stdout/stderr while playtesting.
 
+Imported character packs (see `assetsgen/import_pack.py` in the agent guide)
+appear as templates in the Objects tab, with thumbnails for click-to-place.
+Select one to edit its packed slices, pivots, and clips in the Sprite tab.
+
 ## Tools
 
 Select, Brush, Fill (bucket), Rect, Eraser, Pick (eyedropper), Stamp,

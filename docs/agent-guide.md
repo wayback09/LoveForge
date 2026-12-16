@@ -69,6 +69,47 @@ Example:
 ]
 ```
 
+## Importing a character pack (headless)
+
+`assetsgen/import_pack.py` (requires Pillow) turns a downloaded sprite
+pack into per-character atlases + entity templates in a project:
+
+```sh
+python3 assetsgen/import_pack.py <pack-dir> <project-dir> [--cell 144]
+# e.g. with a locally extracted Craftpix pirate pack:
+python3 assetsgen/import_pack.py /path/to/pirate-pack ~/mygame
+```
+
+Expected input: one folder per character containing
+`PNG/PNG Sequences/<Direction> - <Action>/<Direction> - <Action>_NNN.png`
+frames of uniform size (Craftpix pirate pack e.g. 840x720 — Pirate Zombie /
+Pirate Leader / Squidman; Front/Back/Left/Right × Idle/Walking/Running/
+Attacking/Hurt/Dying).
+
+It trims transparent borders, bottom-center aligns frames into uniform
+cells (default 144), and packs one atlas per character to
+`<project>/assets/sprites/<slug>.png`. In `project.json` it adds or
+replaces a template per character: slug `id` and `name` from the folder,
+`kind: enemy`, `tags: [enemy]`, a `patrol` behavior (boss-sized body and
+slower patrol for `leader`/`boss` slugs), packed `slices` (pivot
+0.5, 1.0), and clips `idle_*`/`walk_*`/`run_*` (down/up/left/right),
+one-shot `attack_*` with an `attack_hit` event at frame 3, `hurt_*`,
+`dying`, plus a `jump` alias.
+
+Then validate and place instances:
+
+```sh
+loveforge validate <project>
+```
+
+Place via the editor Objects tab (Place) or headless `apply` with
+`add_entity` and `"template": "<slug>"`. Patrol plays the `walk_*` clips
+for its facing direction.
+
+License caution: pack art is **not** in the LoveForge repo; the script only
+generates atlases into your project. Read the pack's `license.txt` (check
+the Craftpix license) before redistributing any atlases.
+
 ## Playtesting headlessly
 
 For screenshots/log assertions without a human:
