@@ -9,6 +9,9 @@ the editor; Windows and macOS builds already cross-compile in CI (pure-Go
 MyGo, no cgo) and are in early testing. See
 [Platform support](#platform-support) below.
 
+**Website:** <https://wayback09.github.io/LoveForge/> (source in
+[`website/`](website/)).
+
 ## Features
 
 - **Map editor** — pan/zoom/snap, grid, layer visibility/locking/reorder/

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoveForge — make 2D games with LÖVE 11.5</title>
+<meta name="description" content="LoveForge is a free, open-source editor for making 2D games with LÖVE 11.5. Draw maps, place characters, set game rules with blocks, press Play.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #14151c;
+    --panel: #1d1f27;
+    --border: #2e303c;
+    --text: #e8e9ee;
+    --muted: #9a9cab;
+    --accent: #e85a78;
+    --accent-text: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px 64px; }
+  header.site {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 0; border-bottom: 1px solid var(--border);
+  }
+  .logo { font-size: 22px; font-weight: 700; color: var(--accent); text-decoration: none; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 20px; }
+  nav a:hover { color: var(--text); }
+  h1 { font-size: 38px; line-height: 1.2; margin: 48px 0 12px; }
+  h2 { font-size: 24px; margin: 48px 0 12px; }
+  p.lede { font-size: 19px; color: var(--muted); max-width: 640px; }
+  .actions { margin: 28px 0 8px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 6px;
+    background: var(--accent); color: var(--accent-text); text-decoration: none; font-weight: 600;
+  }
+  .btn.secondary { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  code { background: var(--panel); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  pre {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; overflow-x: auto; font-size: 14px; line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; }
+  ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  figure { margin: 24px 0; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  .note { color: var(--muted); font-size: 14px; }
+  footer {
+    margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="site">
+  <a class="logo" href="./">LoveForge</a>
+  <nav>
+    <a href="#download">Download</a>
+    <a href="#screenshots">Screenshots</a>
+    <a href="#docs">Docs</a>
+    <a href="https://github.com/wayback09/LoveForge">GitHub</a>
+  </nav>
+</header>
+
+<h1>Make 2D games with LÖVE 11.5</h1>
+<p class="lede">
+  LoveForge is a free editor for making 2D games. You draw maps tile by tile,
+  place characters, set the rules with blocks instead of code, press Play to
+  test the game, then export it. It runs on Linux first; Windows and macOS
+  builds are also produced by CI.
+</p>
+
+<div class="actions">
+  <a class="btn" href="#download">Get it</a>
+  <a class="btn secondary" href="https://github.com/wayback09/LoveForge">Source code on GitHub</a>
+</div>
+
+<h2 id="download">Download / build</h2>
+<p>Linux is the main platform. You need Go 1.27 or newer and LÖVE 11.5 installed.</p>
+<pre><code>git clone https://github.com/wayback09/LoveForge.git
+cd LoveForge
+go build -o loveforge ./cmd/loveforge
+
+# start a game from a template, then open the editor
+./loveforge new my-game -name "My Game" -template topdown-rpg
+cd my-game && ../loveforge .</code></pre>
+<p class="note">Windows and macOS editor builds are attached to CI runs as
+artifacts (see the <code>cross</code> job). The command-line tool
+(<code>loveforge-cli</code>) works on all three systems and needs no display.</p>
+
+<h2>What it does</h2>
+<ul>
+  <li><strong>Map editor.</strong> Paint tiles with brush, fill, rectangle, stamp and eraser tools. Four layers: ground, decoration, collision, foreground. Autotiling (2×2 and 3×3) joins ground tiles together.</li>
+  <li><strong>Characters and objects.</strong> Place instances from templates, move them by dragging, set size, movement preset (top-down or platformer with gravity and jump), tags, and extra variables.</li>
+  <li><strong>Game logic with blocks.</strong> Event sheets have a trigger (“on scene start”, “on key pressed”, “on trigger enter”, …), conditions, and actions (“move”, “play sound”, “set variable”, “change scene”, “show dialogue”, “spawn”). Sheets compile to readable Lua when you save.</li>
+  <li><strong>Playtest.</strong> The Play button runs the game in LÖVE and shows its output in the editor. Saving while the game runs reloads it without restarting.</li>
+  <li><strong>Export.</strong> A <code>.love</code> file, a Windows <code>.exe</code>, a Linux executable/AppImage, or an Android APK.</li>
+  <li><strong>Scriptable.</strong> <code>loveforge inspect</code> prints the project as JSON and <code>loveforge apply</code> runs JSON operations, so scripts and AI agents can build and edit games without the GUI.</li>
+</ul>
+
+<h2 id="screenshots">Screenshots</h2>
+
+<figure>
+  <img src="img/map.png" alt="Map editor with a platformer level, layer list, and scene inspector">
+  <figcaption>The map editor. Layers and entities on the left, scene settings on the right.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/events.png" alt="Event sheet with a block: trigger, conditions, and actions">
+  <figcaption>An event sheet. A block runs when its trigger fires and its conditions pass.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/sprite.png" alt="Sprite editor showing a coin spritesheet split into frames">
+  <figcaption>The sprite editor: slice a sheet into frames, group them into animation clips, set timing and pivot points.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/playtest.png" alt="A running game made in LoveForge">
+  <figcaption>A game running in the playtest window.</figcaption>
+</figure>
+
+<h2>Make a game in three steps</h2>
+<ol>
+  <li>Run <code>loveforge new my-game</code> to create a project from a starter template (top-down RPG or platformer).</li>
+  <li>Open it in the editor, paint a map, place characters, and add rules in the Events tab.</li>
+  <li>Press <strong>Play</strong> (<code>F5</code>) to test. Export from the Export button when it is ready.</li>
+</ol>
+
+<h2>Requirements</h2>
+<table>
+  <tr><th>What</th><th>Needed for</th></tr>
+  <tr><td>Go 1.27+</td><td>Building the editor</td></tr>
+  <tr><td>LÖVE 11.5 on your PATH</td><td>Playing and exporting games</td></tr>
+  <tr><td>GTK 3 libraries (Linux)</td><td>Running the editor on Linux — no development packages needed to build</td></tr>
+  <tr><td>JDK, Android SDK/NDK, a love-android checkout</td><td>Optional: Android APK export</td></tr>
+</table>
+
+<h2 id="docs">Documentation</h2>
+<ul>
+  <li><a href="https://github.com/wayback09/LoveForge/blob/main/docs/editor.md">Editor guide</a> — tools, panels, shortcuts</li>
+  <li><a href="https://github.com/wayback09/LoveForge/blob/main/docs/formats.md">File formats</a> — project.json, scenes, tilesets, events</li>
+  <li><a href="https://github.com/wayback09/LoveForge/blob/main/docs/events.md">Event sheets</a> — triggers, conditions, actions</li>
+  <li><a href="https://github.com/wayback09/LoveForge/blob/main/docs/exporting.md">Exporting</a> — .love, Windows, Linux, Android</li>
+  <li><a href="https://github.com/wayback09/LoveForge/blob/main/docs/agent-guide.md">For scripts and AI agents</a> — inspect/apply JSON interface</li>
+</ul>
+
+<footer>
+  <span>LoveForge — free and open source (MIT).</span>
+  <span><a href="https://github.com/wayback09/LoveForge">GitHub</a> · <a href="https://love2d.org">LÖVE 11.5</a></span>
+</footer>
+
+</div>
+</body>
+</html>
