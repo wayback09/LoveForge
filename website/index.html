@@ -89,8 +89,26 @@
   <a class="btn secondary" href="https://github.com/wayback09/LoveForge">Source code on GitHub</a>
 </div>
 
-<h2 id="download">Download / build</h2>
-<p>Linux is the main platform. You need Go 1.27 or newer and LÖVE 11.5 installed.</p>
+<h2 id="download">Download</h2>
+<p>Linux is the main platform. The installer downloads the latest release and
+puts <code>loveforge</code> in <code>~/.local/bin</code>:</p>
+<pre><code>curl -fsSL https://raw.githubusercontent.com/wayback09/LoveForge/main/install.sh | sh</code></pre>
+<p>
+  Or download a binary directly from
+  <a href="https://github.com/wayback09/LoveForge/releases/latest">the latest release</a>:
+  <a href="https://github.com/wayback09/LoveForge/releases/latest/download/loveforge-linux-amd64">Linux (64-bit)</a>,
+  <a href="https://github.com/wayback09/LoveForge/releases/latest/download/loveforge-linux-arm64">Linux (ARM)</a>,
+  <a href="https://github.com/wayback09/LoveForge/releases/latest/download/loveforge-windows-amd64.exe">Windows</a>,
+  <a href="https://github.com/wayback09/LoveForge/releases/latest/download/loveforge-darwin-arm64">macOS (Apple silicon)</a>.
+  Windows can also run the PowerShell installer:
+</p>
+<pre><code>irm https://raw.githubusercontent.com/wayback09/LoveForge/main/install.ps1 | iex</code></pre>
+<p>You also need <a href="https://love2d.org">LÖVE 11.5</a> installed to play
+your games. macOS builds are unsigned for now — right-click the binary and
+choose Open the first time.</p>
+
+<h2>Build it yourself</h2>
+<p>If you would rather build from source, you need Go 1.27 or newer:</p>
 <pre><code>git clone https://github.com/wayback09/LoveForge.git
 cd LoveForge
 go build -o loveforge ./cmd/loveforge
@@ -98,9 +116,8 @@ go build -o loveforge ./cmd/loveforge
 # start a game from a template, then open the editor
 ./loveforge new my-game -name "My Game" -template topdown-rpg
 cd my-game && ../loveforge .</code></pre>
-<p class="note">Windows and macOS editor builds are attached to CI runs as
-artifacts (see the <code>cross</code> job). The command-line tool
-(<code>loveforge-cli</code>) works on all three systems and needs no display.</p>
+<p class="note">The command-line tool (<code>loveforge-cli</code>) works on all
+three systems and needs no display.</p>
 
 <h2>What it does</h2>
 <ul>

@@ -38,7 +38,17 @@ MyGo, no cgo) and are in early testing. See
 ## Quick start
 
 ```sh
-# Build the editor
+# Linux: install the latest release binary (no Go needed)
+curl -fsSL https://raw.githubusercontent.com/wayback09/LoveForge/main/install.sh | sh
+
+# Windows (PowerShell): same idea
+# irm https://raw.githubusercontent.com/wayback09/LoveForge/main/install.ps1 | iex
+
+# macOS: download loveforge-darwin-arm64 (or -amd64) from
+# https://github.com/wayback09/LoveForge/releases/latest
+# Unsigned build: right-click -> Open the first time (Gatekeeper).
+
+# Or build the editor yourself:
 go build -o loveforge ./cmd/loveforge
 
 # Create a project from a starter template
