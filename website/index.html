@@ -113,8 +113,8 @@ choose Open the first time.</p>
 cd LoveForge
 go build -o loveforge ./cmd/loveforge
 
-# start a game from a template, then open the editor
-./loveforge new my-game -name "My Game" -template topdown-rpg
+# start a new game, then open the editor
+./loveforge new my-game -name "My Game"
 cd my-game && ../loveforge .</code></pre>
 <p class="note">The command-line tool (<code>loveforge-cli</code>) works on all
 three systems and needs no display.</p>
@@ -146,14 +146,10 @@ three systems and needs no display.</p>
   <figcaption>The sprite editor: slice a sheet into frames, group them into animation clips, set timing and pivot points.</figcaption>
 </figure>
 
-<figure>
-  <img src="img/playtest.png" alt="A running game made in LoveForge">
-  <figcaption>A game running in the playtest window.</figcaption>
-</figure>
 
 <h2>Make a game in three steps</h2>
 <ol>
-  <li>Run <code>loveforge new my-game</code> to create a project from a starter template (top-down RPG or platformer).</li>
+  <li>Run <code>loveforge new my-game</code> to create a new blank project.</li>
   <li>Open it in the editor, paint a map, place characters, and add rules in the Events tab.</li>
   <li>Press <strong>Play</strong> (<code>F5</code>) to test. Export from the Export button when it is ready.</li>
 </ol>

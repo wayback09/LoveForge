@@ -22,12 +22,11 @@ jobs:
         run: go test ./...
       - name: Build
         run: go build -trimpath -o loveforge ./cmd/loveforge
-      - name: Validate templates
+      - name: Create and validate a blank project
         run: |
-          ./loveforge validate templates/topdown-rpg
-          ./loveforge validate templates/platformer
-          ./loveforge compile templates/topdown-rpg
-          ./loveforge compile templates/platformer
+          ./loveforge new /tmp/blank-game -name "Blank Game"
+          ./loveforge validate /tmp/blank-game
+          ./loveforge compile /tmp/blank-game
 
   cross:
     # MyGo v0.11.1 is pure Go (purego dlopen, no cgo), so the editor and
@@ -55,7 +54,9 @@ jobs:
           CGO_ENABLED: "0"
         run: GOOS=darwin GOARCH=arm64 go build -trimpath -o loveforge-darwin-arm64 ./cmd/loveforge
       - name: Smoke-test headless CLI
-        run: ./loveforge-cli-linux-amd64 validate templates/topdown-rpg
+        run: |
+          ./loveforge-cli-linux-amd64 new /tmp/smoke-game -name Smoke
+          ./loveforge-cli-linux-amd64 validate /tmp/smoke-game
       - uses: actions/upload-artifact@v4
         with:
           name: cross-builds

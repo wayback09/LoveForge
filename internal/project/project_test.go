@@ -23,7 +23,7 @@ func TestSlugify(t *testing.T) {
 
 func TestProjectRoundTrip(t *testing.T) {
 	dir := t.TempDir()
-	p := NewProject(dir, "Test Game", "test-game", "topdown-rpg")
+	p := NewProject(dir, "Test Game", "test-game", "blank")
 	if err := p.EnsureDirs(); err != nil {
 		t.Fatal(err)
 	}

@@ -42,7 +42,8 @@ jobs:
       - name: Smoke test
         run: |
           ./dist/loveforge-linux-amd64 version
-          ./dist/loveforge-cli-linux-amd64 validate templates/topdown-rpg
+          ./dist/loveforge-cli-linux-amd64 new /tmp/smoke-game -name Smoke
+          ./dist/loveforge-cli-linux-amd64 validate /tmp/smoke-game
 
       - name: Generate checksums
         run: |

@@ -28,7 +28,7 @@ import (
 )
 
 // Version is the editor release.
-const Version = "1.0.0"
+const Version = "1.0.1"
 
 // Run executes the CLI. With no arguments it opens the editor.
 func Run(args []string, stdout, stderr io.Writer) int {
@@ -73,7 +73,7 @@ func usage(w io.Writer) {
 
 Usage:
   loveforge                     Open the editor
-  loveforge new <dir>           Create a project from a starter template
+  loveforge new <dir>           Create a blank project
   loveforge play <dir>          Compile and run a project
   loveforge compile <dir>       Compile event sheets to Lua
   loveforge validate <dir>      Validate project, scenes, tilesets and events
@@ -87,7 +87,7 @@ Usage:
 
 Flags for new:
   -name string       Project name (default derived from directory)
-  -template string   topdown-rpg (default) or platformer
+  -template string   blank (the only option; default)
   -list              List starter templates
 
 Flags for export:
@@ -191,7 +191,7 @@ func runNew(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("new", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	name := fs.String("name", "", "project name")
-	tmpl := fs.String("template", "topdown-rpg", "starter template")
+	tmpl := fs.String("template", "blank", "project template (only \"blank\")")
 	list := fs.Bool("list", false, "list templates")
 	if err := fs.Parse(normalizeArgs(fs, args)); err != nil {
 		return 2
@@ -203,7 +203,7 @@ func runNew(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if fs.NArg() != 1 {
-		fmt.Fprintln(stderr, "usage: loveforge new <dir> [-name \"My Game\"] [-template topdown-rpg]")
+		fmt.Fprintln(stderr, "usage: loveforge new <dir> [-name \"My Game\"]")
 		return 2
 	}
 	dest, err := filepath.Abs(fs.Arg(0))

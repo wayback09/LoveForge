@@ -1,4 +1,4 @@
-.PHONY: all build test vet run clean fmt check templates
+.PHONY: all build test vet run clean fmt check
 
 GO ?= go
 BIN := loveforge
@@ -23,8 +23,6 @@ fmt:
 check: vet test
 	$(GO) build ./...
 
-templates:
-	python3 assetsgen/generate.py
 
 clean:
 	rm -f $(BIN) $(BIN).exe

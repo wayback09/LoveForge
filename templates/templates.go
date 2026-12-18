@@ -1,53 +1,74 @@
-// Package templates embeds the starter projects shipped with LoveForge.
+// Package templates creates new LoveForge projects. There are no bundled
+// example games: `new` always creates a minimal blank project (manifest,
+// one empty scene with the standard four layers, entry points, and the
+// embedded Lua runtime) that the user fills in.
 package templates
 
 import (
-	"embed"
-	"encoding/json"
-	"errors"
+	_ "embed"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
+
+	"github.com/loveforge/loveforge/internal/project"
+	gameruntime "github.com/loveforge/loveforge/runtime"
 )
 
-//go:embed all:topdown-rpg all:platformer
-var files embed.FS
+//go:embed icon.png
+var iconPNG []byte
 
-// Names returns the available template IDs, sorted.
-func Names() []string {
-	entries, _ := fs.ReadDir(files, ".")
-	var out []string
-	for _, e := range entries {
-		if e.IsDir() {
-			out = append(out, e.Name())
-		}
-	}
-	sort.Strings(out)
-	return out
+const mainLua = `-- LoveForge project entry point. The engine lives in runtime/src and
+-- can be refreshed with ` + "`loveforge update-runtime .`" + `.
+package.path = "runtime/?.lua;runtime/?/init.lua;" .. package.path
+require("src.game").boot()
+`
+
+const gitignore = "dist/\n.loveforge/\nloveforge-state/\n*.love\n"
+
+func confLua(title string) string {
+	title = strings.NewReplacer(`"`, ``, "\n", " ", "\r", " ").Replace(title)
+	return fmt.Sprintf(`function love.conf(t)
+  t.identity = "loveforge-game"
+  t.version = "11.5"
+  t.console = false
+  t.window.title = %q
+  t.window.resizable = true
+  t.window.minwidth = 320
+  t.window.minheight = 180
+  t.modules.physics = false
+  t.modules.joystick = false
+  t.modules.touch = false
+  t.modules.video = false
+end
+`, title)
 }
+
+// Names returns the available template IDs.
+func Names() []string { return []string{"blank"} }
 
 // DisplayName returns a human name for a template ID.
 func DisplayName(id string) string {
-	switch id {
-	case "topdown-rpg":
-		return "Top-Down RPG Starter"
-	case "platformer":
-		return "2D Platformer Starter"
+	if id == "blank" || id == "" {
+		return "Blank Project"
 	}
 	return id
 }
 
-// Create copies a template to dest and rewrites its name and slug.
+// Create writes a minimal blank project to dest (which must be empty or
+// not yet exist) with the given display name and slug.
 func Create(templateID, dest, name, slug string) error {
 	if templateID == "" {
-		templateID = "topdown-rpg"
+		templateID = "blank"
 	}
-	if _, err := fs.Stat(files, templateID); err != nil {
-		return fmt.Errorf("unknown template %q", templateID)
+	if templateID != "blank" {
+		return fmt.Errorf("unknown template %q (available: blank)", templateID)
 	}
+	abs, err := filepath.Abs(dest)
+	if err != nil {
+		return err
+	}
+	dest = abs
 	if err := os.MkdirAll(dest, 0o755); err != nil {
 		return err
 	}
@@ -58,72 +79,74 @@ func Create(templateID, dest, name, slug string) error {
 	if len(entries) > 0 {
 		return fmt.Errorf("destination %s is not empty", dest)
 	}
-	err = fs.WalkDir(files, templateID, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		rel := strings.TrimPrefix(path, templateID)
-		rel = strings.TrimPrefix(rel, "/")
-		if rel == "" {
-			return nil
-		}
-		target := filepath.Join(dest, filepath.FromSlash(rel))
-		if d.IsDir() {
-			return os.MkdirAll(target, 0o755)
-		}
-		data, err := fs.ReadFile(files, path)
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(target, data, 0o644)
-	})
-	if err != nil {
-		return err
-	}
-	return rewriteProject(filepath.Join(dest, "project.json"), name, slug)
-}
-
-func rewriteProject(path, name, slug string) error {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	var p map[string]any
-	if err := json.Unmarshal(b, &p); err != nil {
-		return err
-	}
-	if name == "" {
-		name = fmt.Sprint(p["name"])
+	if strings.TrimSpace(name) == "" {
+		name = filepath.Base(dest)
 	}
 	if slug == "" {
-		slug = strings.ToLower(strings.ReplaceAll(name, " ", "-"))
+		slug = project.Slugify(name)
 	}
-	p["name"] = name
-	p["slug"] = slug
-	if d, ok := p["display"].(map[string]any); ok {
-		d["title"] = name
+	if slug == "" {
+		slug = "my-game"
 	}
-	b, err = json.MarshalIndent(p, "", "  ")
+
+	p := project.NewProject(dest, name, slug, "blank")
+	if err := p.EnsureDirs(); err != nil {
+		return err
+	}
+	if err := p.SaveProject(); err != nil {
+		return err
+	}
+	sc := project.NewScene("start", "Start", 30, 17, p.TileSize)
+	if err := p.SaveScene("scenes/start.json", sc); err != nil {
+		return err
+	}
+	files := map[string]string{
+		"main.lua":   mainLua,
+		"conf.lua":   confLua(name),
+		".gitignore": gitignore,
+		"README.md":  fmt.Sprintf("# %s\n\nCreated with LoveForge. Open this folder in the editor:\n\n    loveforge .\n", name),
+	}
+	for rel, content := range files {
+		if err := os.WriteFile(filepath.Join(dest, filepath.FromSlash(rel)), []byte(content), 0o644); err != nil {
+			return err
+		}
+	}
+	if len(iconPNG) > 0 {
+		if err := os.MkdirAll(filepath.Join(dest, "resources"), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dest, "resources", "icon.png"), iconPNG, 0o644); err != nil {
+			return err
+		}
+	}
+	if err := gameruntime.Materialize(dest, false); err != nil {
+		return fmt.Errorf("runtime: %w", err)
+	}
+	return nil
+}
+
+// Validate smoke-checks blank-project creation in a temp directory.
+func Validate() error {
+	dir, err := os.MkdirTemp("", "loveforge-blank-*")
 	if err != nil {
 		return err
 	}
-	b = append(b, '\n')
-	return os.WriteFile(path, b, 0o644)
-}
-
-// Validate checks that every embedded template has the required files.
-func Validate() error {
-	var errs []error
-	for _, name := range Names() {
-		for _, req := range []string{"project.json", "main.lua", "runtime/main.lua"} {
-			if _, err := fs.Stat(files, name+"/"+req); err != nil {
-				errs = append(errs, fmt.Errorf("%s: missing %s", name, req))
-			}
-		}
-		scenes, err := fs.Glob(files, name+"/scenes/*.json")
-		if err != nil || len(scenes) == 0 {
-			errs = append(errs, fmt.Errorf("%s: no scenes/*.json", name))
+	defer os.RemoveAll(dir)
+	dest := filepath.Join(dir, "game")
+	if err := Create("blank", dest, "Validate", "validate"); err != nil {
+		return fmt.Errorf("create blank project: %w", err)
+	}
+	p, err := project.Load(dest)
+	if err != nil {
+		return fmt.Errorf("load blank project: %w", err)
+	}
+	if err := p.Validate(); err != nil {
+		return fmt.Errorf("validate blank project: %w", err)
+	}
+	for _, req := range []string{"main.lua", "conf.lua", "runtime/main.lua", "scenes/start.json", "resources/icon.png"} {
+		if _, err := os.Stat(filepath.Join(dest, filepath.FromSlash(req))); err != nil {
+			return fmt.Errorf("blank project missing %s", req)
 		}
 	}
-	return errors.Join(errs...)
+	return nil
 }

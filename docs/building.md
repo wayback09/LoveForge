@@ -27,7 +27,7 @@ go build -o loveforge ./cmd/loveforge
 
 `make check` runs `go vet ./...`, `go test ./...`, and `go build ./...`.
 CI (`.github/workflows/ci.yml`) does the same on Ubuntu and additionally
-validates/compiles both starter templates.
+creates, validates, and compiles a fresh blank project.
 
 ## Cross-compiling
 
@@ -49,12 +49,3 @@ This gives the same CLI commands (`new`, `validate`, `compile`, `export`)
 without the editor UI; it has been verified with `GOOS=windows` vet and a
 `GOOS=darwin` build.
 
-## Regenerating starter templates & art
-
-```sh
-make templates   # python3 assetsgen/generate.py
-```
-
-This rewrites `templates/topdown-rpg`, `templates/platformer`, and the shared
-branding assets deterministically (seeded pixel art + WAV audio). The Lua
-runtime is copied into each template so templates are self-contained.
