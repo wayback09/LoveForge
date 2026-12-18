@@ -13,12 +13,63 @@ function tilemap.source(ts, id)
   return x, y, tw, th
 end
 
+-- SpriteBatch cache: one batch per tile layer, built once per scene
+-- (scene objects are replaced wholesale on reload, so no invalidation
+-- bookkeeping is needed). Falls back to per-tile draws if batching fails.
+local function layerBatch(scene, layer, ts, image)
+  scene._spriteBatches = scene._spriteBatches or {}
+  local cached = scene._spriteBatches[layer]
+  if cached then return cached end
+  local tw, th = ts.tileWidth, ts.tileHeight
+  local iw, ih = image:getDimensions()
+  local quads = scene.quadCache[ts] or {}
+  scene.quadCache[ts] = quads
+  local count = 0
+  for i = 1, #layer.data do
+    local id = layer.data[i] or 0
+    if id > 0 and id <= ts.tileCount then count = count + 1 end
+  end
+  if count == 0 then
+    scene._spriteBatches[layer] = false
+    return false
+  end
+  local ok, batch = pcall(love.graphics.newSpriteBatch, image, count)
+  if not ok then
+    scene._spriteBatches[layer] = false
+    return false
+  end
+  local w = scene.size.width
+  for y = 0, scene.size.height - 1 do
+    local row = y * w
+    for x = 0, w - 1 do
+      local id = layer.data[row + x + 1] or 0
+      if id > 0 and id <= ts.tileCount then
+        local quad = quads[id]
+        if not quad then
+          local sx, sy = tilemap.source(ts, id)
+          quad = love.graphics.newQuad(sx, sy, tw, th, iw, ih)
+          quads[id] = quad
+        end
+        batch:add(quad, x * tw, y * th)
+      end
+    end
+  end
+  scene._spriteBatches[layer] = batch
+  return batch
+end
+
 function tilemap.drawLayer(scene, layer, cam)
   if not layer.visible or layer.type ~= "tile" then return end
   local ts = scene.tilesets[layer.tileset]
   if not ts then return end
   local image = assets.image(ts.image)
   if not image then return end
+  local batch = layerBatch(scene, layer, ts, image)
+  if batch then
+    batch:setColor(1, 1, 1, layer.opacity or 1)
+    love.graphics.draw(batch)
+    return
+  end
   local tw, th = ts.tileWidth, ts.tileHeight
   local vx, vy, vw, vh = cam:view()
   local x0 = math.max(0, floor(vx / tw) - 1)
