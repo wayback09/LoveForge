@@ -2,6 +2,7 @@ local collision = require("src.collision")
 local input = require("src.input")
 local animation = require("src.animation")
 local util = require("src.util")
+local pathfind = require("src.pathfind")
 
 local Entity = {}
 Entity.__index = Entity
@@ -201,6 +202,43 @@ function Entity:applyBehaviors(dt)
           self.vx, self.vy = 0, 0
         elseif not down then
           st.drag = false
+        end
+      end
+    elseif kind == "seek" then
+      -- Chase a target entity/tag over the collision grid (A*). Best
+      -- suited to top-down movement (preset none/top_down_rpg): gravity
+      -- is not modelled, waypoints are tile centres.
+      local scene = self.scene
+      local target = scene and b.target and b.target ~= "" and scene:findEntity(b.target) or nil
+      if target and not target.dead then
+        st.timer = (st.timer or 0) - dt
+        local tcx, tcy = target:center()
+        local needPath = not st.path or #st.path == 0 or st.timer <= 0
+        if needPath then
+          st.timer = b.period and b.period > 0 and b.period or 0.5
+          local scx, scy = self:center()
+          st.path = pathfind.find(scene, scx, scy, tcx, tcy)
+        end
+        if st.path and #st.path > 0 then
+          local wp = st.path[1]
+          local dx = wp.x - self.w / 2 - self.x
+          local dy = wp.y - self.h / 2 - self.y
+          local dist = math.sqrt(dx * dx + dy * dy)
+          if dist < 6 then
+            table.remove(st.path, 1)
+          else
+            local step = (b.speed or 60) * dt
+            if step > dist then step = dist end
+            self.vx, self.vy = dx / dist * (b.speed or 60), dy / dist * (b.speed or 60)
+            self:moveBy(dx / dist * step, dy / dist * step)
+            if math.abs(dx) >= math.abs(dy) then
+              self.facing = dx > 0 and "right" or "left"
+            else
+              self.facing = dy > 0 and "down" or "up"
+            end
+            local n = animation.current(self, "walk", self.facing)
+            if n then animation.set(self, n) end
+          end
         end
       end
     elseif kind == "health_regen" then

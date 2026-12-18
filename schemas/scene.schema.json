@@ -416,9 +416,12 @@
             "bob",
             "spin",
             "draggable",
-            "health_regen"
+            "health_regen",
+            "seek",
+            "emit",
+            "light"
           ],
-          "description": "patrol: walk back and forth around spawn (speed px/s, distance px). bob: sine offset around spawn (amount px, period s). spin: rotate at speed degrees/s. draggable: follow the pointer while held. health_regen: regain properties.health at speed hp/s up to properties.maxHealth."
+          "description": "patrol: walk back and forth around spawn (speed px/s, distance px). bob: sine offset around spawn (amount px, period s). spin: rotate at speed degrees/s. draggable: follow the pointer while held. health_regen: regain properties.health at speed hp/s up to properties.maxHealth. seek: A* pathfind toward target entity/tag (speed px/s, period = repath seconds). emit: particle emitter (speed = particle speed, amount = lifetime s, period = particles/sec). light: additive glow (distance = radius px, amount = intensity 0..1)."
         },
         "speed": {
           "type": "number"
@@ -431,6 +434,10 @@
         },
         "period": {
           "type": "number"
+        },
+        "target": {
+          "type": "string",
+          "description": "seek: entity ID or tag to chase."
         }
       }
     }

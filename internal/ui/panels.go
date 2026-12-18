@@ -390,6 +390,21 @@ func (a *App) behaviorsEditor(c *ui.Context, e *project.Entity) {
 				numberField(c, "Deg/sec", &b.Speed, func() { a.dirty = true })
 			case "health_regen":
 				numberField(c, "HP/sec", &b.Speed, func() { a.dirty = true })
+			case "seek":
+				target := b.Target
+				ui.TextInput(c, &target).Label("Target entity or tag").Width(130).OnChange(func() {
+					b.Target = target
+					a.dirty = true
+				})
+				numberField(c, "Speed", &b.Speed, func() { a.dirty = true })
+				numberField(c, "Repath sec", &b.Period, func() { a.dirty = true })
+			case "emit":
+				numberField(c, "Particle speed", &b.Speed, func() { a.dirty = true })
+				numberField(c, "Lifetime", &b.Amount, func() { a.dirty = true })
+				numberField(c, "Rate/sec", &b.Period, func() { a.dirty = true })
+			case "light":
+				numberField(c, "Radius", &b.Distance, func() { a.dirty = true })
+				numberField(c, "Intensity", &b.Amount, func() { a.dirty = true })
 			}
 			if ui.Button(c, "Remove").Clicked() {
 				e.Behaviors = append(e.Behaviors[:bi], e.Behaviors[bi+1:]...)

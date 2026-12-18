@@ -177,7 +177,8 @@ type Entity struct {
 // Behavior is an attachable built-in component (GDevelop-style). Behaviors
 // run every tick after the movement preset, in list order.
 type Behavior struct {
-	Type     string  `json:"type"`               // patrol | bob | spin | draggable | health_regen
+	Type     string  `json:"type"`               // patrol | bob | spin | draggable | health_regen | seek | emit | light
+	Target   string  `json:"target,omitempty"`   // seek: entity id or tag to chase
 	Speed    float64 `json:"speed,omitempty"`    // patrol px/s; spin deg/s; regen hp/s
 	Distance float64 `json:"distance,omitempty"` // patrol range from spawn (px)
 	Amount   float64 `json:"amount,omitempty"`   // bob amplitude (px)
@@ -185,7 +186,7 @@ type Behavior struct {
 }
 
 // BehaviorKinds lists the supported behaviors in UI order.
-var BehaviorKinds = []string{"patrol", "bob", "spin", "draggable", "health_regen"}
+var BehaviorKinds = []string{"patrol", "bob", "spin", "draggable", "health_regen", "seek", "emit", "light"}
 
 // Preset selects built-in movement and physics.
 type Preset struct {
