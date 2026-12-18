@@ -178,19 +178,11 @@ function Game:dumpDebug(dt)
   }
   local ok, text = pcall(json.encode, data)
   if not ok then return end
-  local f = io.open("loveforge-state/debug.json", "w")
-  if not f then
-    if love.system.getOS() == "Windows" then
-      os.execute("mkdir loveforge-state")
-    else
-      os.execute("mkdir -p loveforge-state")
-    end
-    f = io.open("loveforge-state/debug.json", "w")
-  end
-  if f then
-    f:write(text)
-    f:close()
-  end
+  -- Write through love.filesystem so the dump lands in the save
+  -- directory (works fused, from any working directory), where the
+  -- editor's debugger panel reads it.
+  pcall(love.filesystem.createDirectory, "loveforge-state")
+  pcall(love.filesystem.write, "loveforge-state/debug.json", text)
 end
 
 -- Frame --------------------------------------------------------------------

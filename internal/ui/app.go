@@ -916,9 +916,13 @@ func (a *App) refreshDebug() {
 		return
 	}
 	a.debugReadAt = time.Now()
-	data, err := os.ReadFile(filepath.Join(a.proj.Root, project.ReloadDir, "debug.json"))
+	data, err := os.ReadFile(filepath.Join(a.proj.StateDir(), "debug.json"))
 	if err != nil {
-		return
+		// Legacy location (pre-save-dir builds): project-local state dir.
+		data, err = os.ReadFile(filepath.Join(a.proj.Root, project.ReloadDir, "debug.json"))
+		if err != nil {
+			return
+		}
 	}
 	var dump struct {
 		FPS      float64        `json:"fps"`

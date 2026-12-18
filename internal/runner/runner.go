@@ -100,7 +100,10 @@ func (r *Runner) Start(p *project.Project, love string) error {
 	cmd := exec.Command(love, p.Root)
 	configureProcess(cmd)
 	cmd.Dir = p.Root
-	cmd.Env = append(os.Environ(), "LOVEFORGE_DEV=1", "LOVEFORGE_PROJECT="+p.Root)
+	cmd.Env = append(os.Environ(), "LOVEFORGE_DEV=1", "LOVEFORGE_PROJECT="+p.Root, "LOVEFORGE_STATE_DIR="+p.StateDir())
+	// Drop a stale debug dump so the editor debugger never shows the
+	// previous playtest's state.
+	_ = os.Remove(filepath.Join(p.StateDir(), "debug.json"))
 	if r.StartScene != "" {
 		cmd.Env = append(cmd.Env, "LOVEFORGE_START_SCENE="+r.StartScene)
 		r.StartScene = ""
@@ -220,7 +223,7 @@ func (r *Runner) Notify(mode ReloadMode) error {
 		return err
 	}
 	b = append(b, '\n')
-	dir := filepath.Join(r.project.Root, project.ReloadDir)
+	dir := r.project.StateDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}

@@ -58,12 +58,13 @@ func TestArchiveIncludesRuntimeAndExcludesEditorState(t *testing.T) {
 	for _, f := range zr.File {
 		names[f.Name] = true
 	}
-	for _, want := range []string{"main.lua", "runtime/main.lua", "runtime/src/game.lua", "project.json", "scenes/start.json", "scripts/events/handwritten.lua"} {
+	// Runtime sources ship at src/ (LOVE loader root), not runtime/src/.
+	for _, want := range []string{"main.lua", "src/game.lua", "project.json", "scenes/start.json", "scripts/events/handwritten.lua"} {
 		if !names[want] {
 			t.Errorf("archive missing %s", want)
 		}
 	}
-	for _, bad := range []string{"events/door.json", "events/notes.txt", ".loveforge/cache.json", "loveforge-state/reload.json"} {
+	for _, bad := range []string{"events/door.json", "events/notes.txt", ".loveforge/cache.json", "loveforge-state/reload.json", "runtime/main.lua", "runtime/src/game.lua"} {
 		if names[bad] {
 			t.Errorf("archive should exclude %s", bad)
 		}

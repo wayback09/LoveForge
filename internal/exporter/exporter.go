@@ -218,12 +218,16 @@ func Archive(p *project.Project) ([]byte, error) {
 	zw := zip.NewWriter(&buf)
 	stamp := time.Date(1980, 1, 1, 0, 0, 0, 0, time.UTC)
 	for _, rel := range files {
+		name := archiveEntryName(rel)
+		if name == "" {
+			continue // runtime/main.lua is an editor-side shim, not shipped
+		}
 		abs := filepath.Join(p.Root, filepath.FromSlash(rel))
 		data, err := os.ReadFile(abs)
 		if err != nil {
 			return nil, fmt.Errorf("read %s: %w", rel, err)
 		}
-		h := &zip.FileHeader{Name: rel, Method: zip.Deflate, Modified: stamp}
+		h := &zip.FileHeader{Name: name, Method: zip.Deflate, Modified: stamp}
 		h.SetMode(0o644)
 		w, err := zw.CreateHeader(h)
 		if err != nil {
@@ -237,6 +241,22 @@ func Archive(p *project.Project) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// archiveEntryName maps a project-relative file to its name inside the
+// .love archive. The runtime sources live at src/ in the archive so
+// LÖVE's loader finds require("src.game") at the zip root regardless of
+// the working directory the game is launched from; on disk they stay
+// under runtime/src/ (editor folder runs use the package.path shim).
+// Returns "" for files that must not ship.
+func archiveEntryName(rel string) string {
+	if rel == "runtime/main.lua" {
+		return ""
+	}
+	if strings.HasPrefix(rel, "runtime/src/") {
+		return "src/" + strings.TrimPrefix(rel, "runtime/src/")
+	}
+	return rel
 }
 
 func archiveFiles(p *project.Project) ([]string, error) {

@@ -18,18 +18,25 @@ import (
 //go:embed icon.png
 var iconPNG []byte
 
-const mainLua = `-- LoveForge project entry point. The engine lives in runtime/src and
--- can be refreshed with ` + "`loveforge update-runtime .`" + `.
-package.path = "runtime/?.lua;runtime/?/init.lua;" .. package.path
-require("src.game").boot()
-`
+const mainLua = "-- LoveForge project entry point. The engine lives in runtime/src\n" +
+	"-- on disk (folder runs) and at src/ inside exported .love archives.\n" +
+	"-- Refresh it with: loveforge update-runtime .\n" +
+	"local ok, game = pcall(require, \"src.game\")\n" +
+	"if not ok then\n" +
+	"  package.path = \"runtime/?.lua;runtime/?/init.lua;\" .. package.path\n" +
+	"  game = require(\"src.game\")\n" +
+	"end\n" +
+	"game.boot()\n"
 
 const gitignore = "dist/\n.loveforge/\nloveforge-state/\n*.love\n"
 
-func confLua(title string) string {
+func confLua(title, identity string) string {
 	title = strings.NewReplacer(`"`, ``, "\n", " ", "\r", " ").Replace(title)
+	if identity == "" {
+		identity = "loveforge-game"
+	}
 	return fmt.Sprintf(`function love.conf(t)
-  t.identity = "loveforge-game"
+  t.identity = %q
   t.version = "11.5"
   t.console = false
   t.window.title = %q
@@ -41,7 +48,7 @@ func confLua(title string) string {
   t.modules.touch = false
   t.modules.video = false
 end
-`, title)
+`, identity, title)
 }
 
 // Names returns the available template IDs.
@@ -102,7 +109,7 @@ func Create(templateID, dest, name, slug string) error {
 	}
 	files := map[string]string{
 		"main.lua":   mainLua,
-		"conf.lua":   confLua(name),
+		"conf.lua":   confLua(name, slug),
 		".gitignore": gitignore,
 		"README.md":  fmt.Sprintf("# %s\n\nCreated with LoveForge. Open this folder in the editor:\n\n    loveforge .\n", name),
 	}
