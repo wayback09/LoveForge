@@ -227,7 +227,7 @@ func Run() error {
 	a.tool = Tool(loaded.DefaultTool)
 	a.showGrid = loaded.ShowGrid
 	a.snap = loaded.Snap
-	a.console.Add(console.System, "LoveForge 1.0.1 - LÖVE 11.5 editor")
+	a.console.Add(console.System, "LoveForge 1.1.0 - LÖVE 11.5 editor")
 	a.console.Printf("settings: accent=%s tool=%s love=%q", loaded.Accent, loaded.DefaultTool, loaded.LovePath)
 	if loaded.LovePath != "" {
 		if st, err := os.Stat(loaded.LovePath); err == nil && !st.IsDir() {
@@ -248,7 +248,7 @@ func Run() error {
 	a.runner = runner.New(a.console)
 
 	mygo.App.SetName("LoveForge")
-	mygo.App.SetVersion("1.0.1")
+	mygo.App.SetVersion("1.1.0")
 	mygo.App.WhenReady(func() {
 		winW, winH, winX, winY := 1280, 820, 0, 0
 		if loaded.WindowW > 0 && loaded.WindowH > 0 {

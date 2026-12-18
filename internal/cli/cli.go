@@ -28,7 +28,7 @@ import (
 )
 
 // Version is the editor release.
-const Version = "1.0.1"
+const Version = "1.1.0"
 
 // Run executes the CLI. With no arguments it opens the editor.
 func Run(args []string, stdout, stderr io.Writer) int {

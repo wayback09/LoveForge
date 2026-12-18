@@ -41,7 +41,8 @@ and `platformer` (`gravity`, `jumpSpeed`, `coyoteTime`, `jumpBuffer`,
 
 ## scenes/<id>.json
 
-- `size` in tiles, `tileSize`, `background`, scene `variables`.
+- `size` in tiles, `tileSize`, `background`, scene `variables`, optional
+  `darkness` (0..0.95 black overlay; `light` behaviors glow through it).
 - `layers[]` in draw order (later on top). Standard scenes contain
   **Ground**, **Decor**, **Collision**, **Foreground**:
   - `type: "tile"` → `data` is row-major 1-based tile IDs (0 = empty),
@@ -52,7 +53,9 @@ and `platformer` (`gravity`, `jumpSpeed`, `coyoteTime`, `jumpBuffer`,
 - `triggers[]`: named rectangles in scene pixels (`event` signal name,
   `once`, `enabled`).
 - `entities[]`: instances of templates or standalone (`x`/`y`/`w`/`h` in
-  pixels, `sprite`, `preset`, `properties`, `events`, `tags`).
+  pixels, `sprite`, `preset`, `behaviors[]`, `properties`, `events`, `tags`).
+  A behavior has `type` plus `speed`/`amount`/`distance`/`period`; the
+  `seek` behavior also takes `target` (entity ID or tag to chase).
 - `events[]`: scene-scope sheet IDs. `camera`: `follow` entity/tag,
   `smooth`, `clamp`, `zoom`.
 

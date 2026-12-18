@@ -36,19 +36,40 @@ Select, Brush, Fill (bucket), Rect, Eraser, Pick (eyedropper), Stamp,
 Trigger (drag a named rectangle). Painting a tile layer uses the selected
 palette tile; the Collision layer paints cell codes (solid default).
 Autotile paints through the selected terrain's bitmask rules (2x2 / 3x3).
-Locked layers reject edits; hidden layers don't render.
+Locked layers reject edits; hidden layers don't render. Tile layers render
+through a cached SpriteBatch (one per layer, built once per scene).
 
 ## Playtesting & hot reload
 
 **Play** (`F5`) saves, compiles events, and launches LÖVE; its output
 streams into the console. While running, **Play** becomes **Restart**
-(scene restart) and file saves hot-reload Lua modules via
-`loveforge-state/reload.json`. **Stop** (`Shift+F5`) terminates the whole
-playtest process group (including AppImage wrappers). **Play Scene**
+(scene restart) and file saves hot-reload Lua modules via the reload
+marker in `loveforge-state/`. That folder lives in LÖVE's per-OS save
+directory, using the project identity from `conf.lua` `t.identity`
+(new projects use the slug), so it works in fused exports launched from
+any working directory. The debugger dump (`debug.json`) is written to
+the same folder. **Stop** (`Shift+F5`) terminates the whole playtest
+process group (including AppImage wrappers). **Play Scene**
 previews the current scene without changing the project's start scene
 (passes `LOVEFORGE_START_SCENE` to the runtime for that run only).
 **Project** (header) opens project settings: name, window title/size,
 scaling mode, background, default tile size, and start scene.
+
+## Behaviors & lighting
+
+Entity/template inspector **Behaviors** also offers `seek`, `emit`, and
+`light`, alongside patrol/bob/spin/draggable/health_regen:
+
+- `seek` — A* pathfinds to a target entity or tag at `speed` px/s,
+  repathing every `period` seconds. Top-down oriented; faces its travel
+  direction.
+- `emit` — particle emitter: `speed` = particle speed, `amount` =
+  particle lifetime (s), `period` = particles/sec rate.
+- `light` — glow added over the scene: `distance` = radius (px),
+  `amount` = intensity (0..1).
+
+The scene inspector's **Lighting** section sets **Darkness** (0..0.95
+black overlay); `light` entities glow through it.
 
 ## Shortcuts
 

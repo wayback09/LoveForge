@@ -117,8 +117,14 @@ For screenshots/log assertions without a human:
 ```sh
 cd mygame
 LOVEFORGE_DEV=1 timeout -s TERM 6s stdbuf -oL -eL love .   # logs + debug dump
-cat loveforge-state/debug.json   # fps, scene, vars, entity positions (2 Hz)
+# debug dump is in LÖVE's save dir, not the project (Linux example):
+cat ~/.local/share/love/<identity>/loveforge-state/debug.json  # fps, scene, vars, entities (2 Hz)
 ```
+
+The identity is `t.identity` from `conf.lua`, falling back to the project
+slug for new projects; the reload marker and debugger dump both live in
+`loveforge-state/` under that save directory, so fused exports work from
+any working directory.
 
 Notes:
 - Run `love .` **from inside the project dir** — `main.lua` resolves the

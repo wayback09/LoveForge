@@ -33,10 +33,12 @@ name), `collision_enter` / `collision_exit` (`other` entity/tag).
 ## Actions
 
 `move_entity`, `set_velocity`, `play_animation`, `play_sound` (`path`,
-`volume`, `loop`), `set_variable` (`op` set/add/sub/mul/div),
+`volume`, `loop`, `stream`), `set_variable` (`op` set/add/sub/mul/div),
 `change_scene`, `show_dialogue` (`speaker`, `text`), `spawn_entity`
 (`prefab`, `x`, `y`), `destroy_entity`, `emit_signal`, `camera_follow`,
 `camera_shake`, `set_gravity_scale`, `restart_scene`, `log`.
+`play_sound` with `stream: true` streams the file (long music) instead of
+decoding it fully; the default (`false`) suits short sound effects.
 
 ## Values
 
@@ -61,5 +63,5 @@ The compiler emits nested `if (conditions) then ... end` blocks.
    inspector lists `entity`-scope sheets.
 2. **Save sheet** (or `loveforge compile <dir>`) regenerates Lua.
 3. While playtesting, the editor watcher + runtime hot-reload
-   (`loveforge-state/reload.json`) swaps compiled modules in place;
-   *Restart Scene* re-runs `scene_start` handlers.
+   (`loveforge-state/reload.json` in the save directory) swaps compiled
+   modules in place; *Restart Scene* re-runs `scene_start` handlers.
