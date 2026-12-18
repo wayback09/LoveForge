@@ -160,8 +160,8 @@ function Context:playAnimation(ref, name)
   if e then e:setAnimation(name) end
 end
 
-function Context:playSound(path, volume, loop)
-  require("src.assets").play(path, volume, loop)
+function Context:playSound(path, volume, loop, stream)
+  require("src.assets").play(path, volume, loop, stream == true)
 end
 
 function Context:changeScene(path)

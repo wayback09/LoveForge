@@ -504,7 +504,7 @@ func actionLua(a project.Action) (string, error) {
 	case "play_animation":
 		return fmt.Sprintf("ctx:playAnimation(%s, %s)", entity, luaString(a.Animation)), nil
 	case "play_sound":
-		return fmt.Sprintf("ctx:playSound(%s, %s, %t)", luaString(a.Path), num(defaultFloat(a.Volume, 1)), a.Loop), nil
+		return fmt.Sprintf("ctx:playSound(%s, %s, %t, %t)", luaString(a.Path), num(defaultFloat(a.Volume, 1)), a.Loop, a.Stream), nil
 	case "set_variable":
 		v, err := valueLua(a.Value)
 		if err != nil {

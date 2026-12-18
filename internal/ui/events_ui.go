@@ -332,6 +332,7 @@ func (a *App) actionRow(c *ui.Context, b *project.EventBlock, i int) {
 				ui.TextInput(c, &act.Path).Label("Sound").Width(210).OnChange(func() { a.sheetDirty = true })
 				ui.NumberInput(c, &act.Volume, 0, 1, 0.05).Label("Volume").Width(112).OnChange(func() { a.sheetDirty = true })
 				ui.Toggle(c, &act.Loop, "Loop").OnChange(func() { a.sheetDirty = true })
+				ui.Toggle(c, &act.Stream, "Stream").Label("Stream audio (music)").OnChange(func() { a.sheetDirty = true })
 			case "set_variable":
 				ui.TextInput(c, &act.Variable).Label("Variable").Width(110).OnChange(func() { a.sheetDirty = true })
 				ui.Select(c, &act.Op, project.AssignOps).Label("Operation").Width(84).OnChange(func() { a.sheetDirty = true })

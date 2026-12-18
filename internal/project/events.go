@@ -81,6 +81,7 @@ type Action struct {
 	Path      string  `json:"path,omitempty"`
 	Volume    float64 `json:"volume,omitempty"`
 	Loop      bool    `json:"loop,omitempty"`
+	Stream    bool    `json:"stream,omitempty"` // play_sound: stream instead of fully decoding
 	Scene     string  `json:"scene,omitempty"`
 	Speaker   string  `json:"speaker,omitempty"`
 	Text      string  `json:"text,omitempty"`

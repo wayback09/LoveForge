@@ -375,6 +375,10 @@
         },
         "message": {
           "type": "string"
+        },
+        "stream": {
+          "type": "boolean",
+          "description": "play_sound: stream the source (long music) instead of fully decoding it (short SFX). Default false."
         }
       }
     }

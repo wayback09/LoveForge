@@ -29,22 +29,25 @@ function assets.image(path)
   return img
 end
 
-function assets.sound(path)
+function assets.sound(path, stream)
   if not path or path == "" then return nil end
-  if assets.sounds[path] then return assets.sounds[path] end
-  if assets.failed[path] then return nil end
-  local ok, src = pcall(love.audio.newSource, path, "static")
+  -- Streaming sources decode on the fly (long music); static sources are
+  -- fully decoded into RAM (short SFX). Cache them separately.
+  local key = path .. "|" .. (stream and "stream" or "static")
+  if assets.sounds[key] then return assets.sounds[key] end
+  if assets.failed[key] then return nil end
+  local ok, src = pcall(love.audio.newSource, path, stream and "stream" or "static")
   if not ok then
-    assets.failed[path] = true
+    assets.failed[key] = true
     log.warn("missing sound %s: %s", path, tostring(src))
     return nil
   end
-  assets.sounds[path] = src
+  assets.sounds[key] = src
   return src
 end
 
-function assets.play(path, volume, loop)
-  local base = assets.sound(path)
+function assets.play(path, volume, loop, stream)
+  local base = assets.sound(path, stream)
   if not base then return end
   local src = base:clone()
   src:setVolume(volume or 1)
