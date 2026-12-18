@@ -56,6 +56,34 @@ function assets.play(path, volume, loop, stream)
   if not ok then log.warn("could not play %s: %s", path, tostring(err)) end
 end
 
+local function radialImage(size)
+  local data = love.image.newImageData(size, size)
+  local c = (size - 1) / 2
+  for y = 0, size - 1 do
+    for x = 0, size - 1 do
+      local dx, dy = (x - c) / c, (y - c) / c
+      local d = math.sqrt(dx * dx + dy * dy)
+      local a = math.max(0, 1 - d)
+      data:setPixel(x, y, 1, 1, 1, a * a)
+    end
+  end
+  local img = love.graphics.newImage(data)
+  img:setFilter("linear", "linear")
+  return img
+end
+
+-- Soft round sprite for particles (generated, no asset file needed).
+function assets.particleImage()
+  if not assets._particleImage then assets._particleImage = radialImage(64) end
+  return assets._particleImage
+end
+
+-- Larger radial gradient used for light glows.
+function assets.glowImage()
+  if not assets._glowImage then assets._glowImage = radialImage(128) end
+  return assets._glowImage
+end
+
 function assets.font(size)
   size = math.floor(size or 12)
   if assets.fonts[size] then return assets.fonts[size] end

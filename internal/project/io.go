@@ -264,6 +264,9 @@ func (p *Project) ValidateScene(s *Scene) error {
 	if s.Size.Width < 1 || s.Size.Width > 4096 || s.Size.Height < 1 || s.Size.Height > 4096 {
 		errs = append(errs, fmt.Errorf("scene size %dx%d is outside 1..4096", s.Size.Width, s.Size.Height))
 	}
+	if s.Darkness < 0 || s.Darkness > 0.95 {
+		errs = append(errs, fmt.Errorf("darkness %v must be 0..0.95", s.Darkness))
+	}
 	if s.TileSize < 4 || s.TileSize > 256 {
 		errs = append(errs, fmt.Errorf("tileSize %d must be 4..256", s.TileSize))
 	}

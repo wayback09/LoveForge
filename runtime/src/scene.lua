@@ -35,6 +35,7 @@ function Scene.load(game, project, path)
   s.size = data.size or { width = 40, height = 23 }
   s.tileSize = data.tileSize or project.tileSize or 16
   s.background = data.background or ""
+  s.darkness = tonumber(data.darkness) or 0
   s.layers = data.layers or {}
   s.triggers = data.triggers or {}
   s.variables = data.variables or {}

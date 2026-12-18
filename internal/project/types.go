@@ -105,6 +105,7 @@ type Scene struct {
 	Size       Size           `json:"size"`
 	TileSize   int            `json:"tileSize"`
 	Background string         `json:"background,omitempty"`
+	Darkness   float64        `json:"darkness,omitempty"` // 0..0.95 lighting overlay alpha
 	Variables  map[string]any `json:"variables,omitempty"`
 	Layers     []Layer        `json:"layers"`
 	Triggers   []Trigger      `json:"triggers,omitempty"`

@@ -286,6 +286,40 @@ function Game:drawScene()
   scene:draw(cam)
   if self.debug then scene:drawDebug() end
   cam:pop()
+  local darkness = math.max(0, math.min(0.95, tonumber(scene.darkness) or 0))
+  local hasLight = false
+  for _, e in ipairs(scene.entities) do
+    if not e.dead and e.behaviors then
+      for _, b in ipairs(e.behaviors) do
+        if b.type == "light" then hasLight = true end
+      end
+    end
+  end
+  if darkness > 0 then
+    love.graphics.setColor(0, 0, 0, darkness)
+    love.graphics.rectangle("fill", 0, 0, self.vw, self.vh)
+  end
+  if hasLight then
+    local glow = require("src.assets").glowImage()
+    local zoom = cam.zoom or 1
+    love.graphics.setBlendMode("add")
+    for _, e in ipairs(scene.entities) do
+      if not e.dead and e.behaviors then
+        for _, b in ipairs(e.behaviors) do
+          if b.type == "light" then
+            local cx, cy = e:center()
+            local sx, sy = (cx - cam.x) * zoom, (cy - cam.y) * zoom
+            local r = math.max(8, (b.distance or 96) * zoom)
+            local inten = math.max(0, math.min(1, b.amount or 0.6))
+            love.graphics.setColor(1, 0.95, 0.85, inten)
+            love.graphics.draw(glow, sx - r, sy - r, 0, (r * 2) / 128, (r * 2) / 128)
+          end
+        end
+      end
+    end
+    love.graphics.setBlendMode("alpha")
+  end
+  love.graphics.setColor(1, 1, 1, 1)
 end
 
 function Game:drawError()

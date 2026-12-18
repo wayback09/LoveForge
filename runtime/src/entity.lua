@@ -241,6 +241,32 @@ function Entity:applyBehaviors(dt)
           end
         end
       end
+    elseif kind == "emit" then
+      local assets = require("src.assets")
+      if not st.ps then
+        local ok, ps = pcall(love.graphics.newParticleSystem, assets.particleImage(), 256)
+        if ok then
+          st.ps = ps
+          local life = (b.amount and b.amount > 0) and b.amount or 1
+          ps:setParticleLifetime(life * 0.5, life)
+          local spd = b.speed or 60
+          ps:setSpeed(spd * 0.4, spd)
+          if ps.setSpread then ps:setSpread(math.pi)
+          elseif ps.setDirectionalSpreading then ps:setDirectionalSpreading(math.pi) end
+          -- 11.5: setColors (buffer); 12.0 renamed it to setColor.
+          if ps.setColors then ps:setColors(1, 1, 1, 1)
+          elseif ps.setColor then ps:setColor(1, 1, 1, 1) end
+          if ps.setEmitterRate then ps:setEmitterRate(b.period or 20)
+          elseif ps.setEmissionRate then ps:setEmissionRate(b.period or 20) end
+        end
+      end
+      if st.ps then
+        local cx, cy = self:center()
+        st.ps:setPosition(cx, cy)
+        st.ps:update(dt)
+      end
+    elseif kind == "light" then
+      -- Visual only: glows are drawn by game.lua after the darkness pass.
     elseif kind == "health_regen" then
       local p = self.properties or {}
       local hp, maxhp = tonumber(p.health), tonumber(p.maxHealth)
@@ -294,6 +320,15 @@ function Entity:draw()
     love.graphics.rectangle("fill", self.x, self.y, self.w, self.h, 2, 2)
     love.graphics.setColor(0, 0, 0, 0.35)
     love.graphics.rectangle("line", self.x + 0.5, self.y + 0.5, self.w - 1, self.h - 1, 2, 2)
+  end
+  if self._behState then
+    love.graphics.setColor(1, 1, 1, 1)
+    for i, b in ipairs(self.behaviors or {}) do
+      local st = self._behState[i]
+      if b.type == "emit" and st and st.ps then
+        love.graphics.draw(st.ps)
+      end
+    end
   end
   love.graphics.setColor(1, 1, 1, 1)
 end

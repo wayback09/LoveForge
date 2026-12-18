@@ -115,6 +115,12 @@
           "description": "Camera zoom; 1 is native size."
         }
       }
+    },
+    "darkness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.95,
+      "description": "Lighting overlay alpha (0 = fully lit, 0.95 = near-dark). Entities with a light behavior glow through it."
     }
   },
   "$defs": {

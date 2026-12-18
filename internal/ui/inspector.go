@@ -261,6 +261,17 @@ func (a *App) sceneInspector(c *ui.Context) {
 	a.eventsChecklist(c, &a.scene.Events, "scene")
 
 	ui.Box(c).Height(4)
+	section(c, "Lighting")
+	dark := a.scene.Darkness
+	labelRow(c, "Darkness", func() {
+		if ui.NumberInput(c, &dark, 0, 0.95, 0.05).Label("Scene darkness").Grow(1).Changed() {
+			a.scene.Darkness = dark
+			a.dirty = true
+			a.canvasDirty = true
+		}
+	})
+	ui.Text(c, "Darkness dims the scene; entities with a Light behavior glow through it.").FontSize(11).TextColor(t.TextMuted).Wrap()
+
 	section(c, "Camera")
 	follow := a.scene.Camera.Follow
 	followOpts := append([]string{""}, a.entityIDs()...)
